@@ -1,37 +1,19 @@
-# Whisk & Wonder Cakes website
+# Self-hosted fonts
 
-Hosted on **Cloudflare Pages** (free). The site is plain files in `site/`. One server file handles orders and rewards.
+All site fonts are served from this folder. The site makes no requests to Google Fonts.
 
-- `site/` is the website that visitors get. Cloudflare publishes only this folder.
-- `functions/api/rewards.js` is the only server code: orders, owner payment confirmation, feedback and reward codes.
-  It runs at `/api/rewards` and keeps data in a Cloudflare D1 database. The `kv` table is created automatically on first use; migration `0002_create_kv_store.sql` is also provided for managed schema setup.
-- `test/` has the automated checks. Run `npm test` (needs Node 22 or newer).
-- `source/` and `build.sh` rebuild the motion/3D scripts. Not needed to deploy.
+| Font | File | Weights | License |
+|---|---|---|---|
+| Fraunces (headings), roman | `fraunces-variable-roman.woff2` | 100 to 900 (variable) | OFL 1.1, see `OFL-Fraunces.txt` |
+| Fraunces (headings), italic | `fraunces-variable-italic.woff2` | 100 to 900 (variable) | OFL 1.1, see `OFL-Fraunces.txt` |
+| Manrope (body text) | `manrope-variable.woff` | 200 to 800 (variable) | OFL 1.1, see `OFL-Manrope.txt` |
 
-Setup steps are in **CLOUDFLARE-DEPLOY.md**.
+- `fonts.css` declares all faces. Both pages load it with `<link rel="stylesheet" href="fonts/fonts.css">`.
+- `_headers` CSP allows only `'self'` for fonts and styles from fonts.
+- `fonts.css` sets `SOFT 0` so Fraunces has sharp letterforms. Change or remove that line if you prefer the softer look.
+- Manrope is in WOFF format (not WOFF2) because WOFF2 needs a compression library that was not available when building. WOFF works in all modern browsers. Converting to WOFF2 later will make the file about 30% smaller.
+- Some decorative characters on the site (for example the star and sparkle symbols) are not in Manrope or Fraunces. The browser shows them with a fallback font.
 
-## Settings (Cloudflare > Workers & Pages > your project > Settings)
+## Check after deploy
 
-| Name | Needed | What it is |
-|---|---|---|
-| D1 binding `DB` | yes | Bindings > Add > D1 database. The variable name must be `DB`. |
-| `REWARDS_SECRET` | yes | Secret. Long random text, 40+ characters. |
-| `NTFY_TOPIC` | no | ntfy topic for phone alerts. Use a long random name. |
-| `NTFY_TOKEN` | no | ntfy access token, so only you can read the topic. |
-| `REWARD_AMOUNT` | no | Rupees off per reward code. Default 50. |
-| `SITE_URL` | no | Default `https://www.whiskandwondercakes.in` |
-| `OWNER_EMAIL`, `BREVO_API_KEY`, `BREVO_SENDER_EMAIL` | no | Email alerts for the owner and customers. |
-
-## Owner payment confirmation
-
-1. A new order sends an ntfy alert (and an email if set up) with a signed link.
-2. The link only shows the order. Opening it changes nothing.
-3. Pressing "Mark payment received" marks the order paid. Then the page offers a WhatsApp message with the customer's feedback link.
-4. After feedback the customer gets a reward code (one per paid order).
-
-## Notes
-
-- Orders, feedback and reward codes stay in D1 with no end date. Decide how long to keep them.
-- Rate limits are per client IP per hour, stored in D1. Cloudflare's free bot and rate protection can sit in front for more.
-- Set `NTFY_TOKEN` whenever `NTFY_TOPIC` is enabled. Without it, anyone who knows the topic name may be able to read alerts containing owner confirmation links.
-- Address, time slot, cake message and notes are now saved with the order on the server and shown on the owner page and email. (They used to go to Netlify Forms.)
+Open the site with browser DevTools > Network, filter by "Font". No requests should go to `fonts.googleapis.com` or `fonts.gstatic.com`. Check that headings and body text look right.
