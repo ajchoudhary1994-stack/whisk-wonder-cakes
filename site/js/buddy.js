@@ -1,6 +1,6 @@
 // Wonder the cake buddy: floats around, does tricks (roll, jump, tongue, drool at cakes) only when the visitor is still, and reacts to the section they stop at.
 // and comments on every section and every step of the order. Lines are mixed fresh each time.
-import { createAvatar } from './avatar-web.js'
+import { createAvatar } from './avatar-lite.js'
 
 const $ = (id) => document.getElementById(id)
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -78,7 +78,7 @@ const mk = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag)
 
 async function main() {
   try { if (sessionStorage.getItem('wwBuddyOff') === '1') return } catch (e) {}
-  const character = window.__WW_CHARACTER__ || (await (await fetch('data/wonder.avatar.json')).json())
+  const character = window.__WW_CHARACTER__ || { colors: { body: '#E7AFC3', eyes: '#4B2E2B' } }
 
   const root = document.createElement('aside')
   root.className = 'ww-buddy'
@@ -235,7 +235,8 @@ async function main() {
     if (document.visibilityState !== 'visible' || docked || touring || busy || Date.now() < tapHold || Date.now() - lastEvent < 3000) return setTimeout(talk, 1200)
     avatar.poke('bounce', 1)
     const sec = curSec || 'home'
-    const line = docked ? L('cartOpen') : (Math.random() < 0.6 ? SEC(sec) : L(pick(['benefit', 'cta', 'family', 'family', 'family'])))
+    const fl = avatar.theme().lines
+    const line = docked ? L('cartOpen') : (fl.length && Math.random() < 0.25 ? pick(fl) : Math.random() < 0.6 ? SEC(sec) : L(pick(['benefit', 'cta', 'family', 'family', 'family'])))
     const hold = line.length > 70 ? 6500 : TALK_ON
     say(line, hold)
     delivered++
@@ -289,7 +290,13 @@ async function main() {
   const watch = (el, fn, opts) => { if (el) new MutationObserver(fn).observe(el, opts || { childList: true, characterData: true, subtree: true }) }
   const txt = (el) => (el ? el.textContent.trim() : '')
 
-  setTimeout(() => react('happy', L('hello'), 4200), 1500)
+  // Himachal calendar: the festival or weather greeting comes first (once per visit), then the usual hello.
+  setTimeout(() => {
+    const t = avatar.theme()
+    let seen = false
+    try { seen = sessionStorage.getItem('wwFest') === t.key; sessionStorage.setItem('wwFest', t.key) } catch (e) {}
+    react('happy', seen || !t.greeting ? L('hello') : t.greeting, seen ? 4200 : 6200, seen ? undefined : 'bounce')
+  }, 1500)
 
   // ---------- Sections: a fresh comment every time a section comes into view ----------
   let lastSec = 0, lastHover = 0
@@ -361,7 +368,7 @@ async function main() {
     save: ['Order abhi save nahi hua, dobara try kijiye ya WhatsApp par bhej dijiye', 'Net ka chakkar lagta hai, ek baar phir dabaiye'],
   }
   const errKind = (m) => (/name/i.test(m) ? 'name' : /phone|mobile|number/i.test(m) ? 'phone' : /address|location|pin|landmark/i.test(m) ? 'addr' : /date|time|slot/i.test(m) ? 'date' : /code/i.test(m) ? 'code' : 'save')
-  const pop = (msg, target, ms = 4800) => {
+  const pop = (msg, target, ms = 4800, st = 'confused') => {
     if (!docked || ending) return
     clearTimeout(popT); clearTimeout(t2)
     root.getAnimations().forEach((a) => a.cancel())
@@ -370,7 +377,7 @@ async function main() {
     pos = ok ? { x: clamp(r.left, 6, innerWidth - s - 6), y: clamp(r.top - s - 10, 72, innerHeight - s - 14) } : home()
     bub.textContent = msg; root.classList.add('popup'); root.style.visibility = ''
     place(pos)
-    avatar.setState('confused'); bub.classList.add('show')
+    avatar.setState(st); bub.classList.add('show')
     popT = setTimeout(hideRoot, ms)
   }
   const finale = async () => {
@@ -379,7 +386,7 @@ async function main() {
     const t = $('doneTitle') || $('doneId'), r = t && t.getBoundingClientRect(), s = holderSize()
     // Beside the tick at the top of the confirmation, so no text is covered.
     pos = { x: innerWidth - s - 24, y: clamp(r && r.width > 0 ? r.top - s - 40 : 100, 72, innerHeight - s - 120) }
-    bub.textContent = L('done'); root.classList.add('popup'); root.style.visibility = ''
+    bub.textContent = bdayName !== null ? 'Order mil gaya! Happy Birthday' + (bdayName ? ' ' + bdayName : '') + ' 🎂' : L('done'); root.classList.add('popup'); root.style.visibility = ''
     place(pos)
     avatar.setState('celebrate'); bub.classList.add('show')
     heartBurst(16, 1.6); await sleep(900); heartBurst(14, 1.8); await sleep(1900)
@@ -389,6 +396,24 @@ async function main() {
   }
   watch($('coCodeMsg'), () => { const m = txt($('coCodeMsg')); if (m && /not|invalid|used|expired|wrong|galat/i.test(m)) pop(fresh(() => pick(ERR.code) + ' ' + pick(['🙏', '😊', '🙈'])), $('coCodeMsg')) })
   watch($('coErr'), () => { const m = txt($('coErr')); if (m) pop(fresh(() => pick(ERR[errKind(m)]) + ' ' + pick(['🙏', '😊', '🙈'])), $('coErr')) })
+
+  // ---------- Birthday mode: on when the order or plan form says birthday, off when it no longer does ----------
+  let bdayName = null, bdayT = null
+  const syncBirthday = () => {
+    const occ = $('pfOccasion'), msg = $('coMsg'), nm = $('coName') || $('pfName')
+    const m = msg && msg.value.match(/birth\s*day[\s,!:-]*([A-Za-z\u0900-\u097F]{2,18})/i)
+    const on = (occ && /birthday/i.test(occ.value)) || (msg && /birth\s*day|b'?day|janam\s*din|\u091c\u0928\u094d\u092e\u0926\u093f\u0928/i.test(msg.value))
+    const name = on ? (m && !/^(to|ka|ki|ke)$/i.test(m[1]) ? m[1] : ((nm && nm.value) || ($('pfName') && $('pfName').value) || '').trim().split(/\s+/)[0].slice(0, 18)) : null
+    if (name === bdayName) return
+    const wasOn = bdayName !== null
+    bdayName = name; avatar.setBirthday(name)
+    if (name !== null && !wasOn) {
+      const hb = 'Happy Birthday' + (name ? ' ' + name : '') + '! 🎂🎉'
+      if (docked) pop(hb, $('coMsg'), 4200, 'celebrate'); else react('celebrate', hb, 4200, 'spin')
+      heartBurst(10, 1.2)
+    }
+  }
+  ;['input', 'change'].forEach((ev) => document.addEventListener(ev, (e) => { if (e.target && /^(coMsg|coName|pfOccasion|pfName)$/.test(e.target.id)) { clearTimeout(bdayT); bdayT = setTimeout(syncBirthday, 300) } }, true))
 
   // ---------- Delivery check ----------
   const hdBtn = $('hdCheckBtn')
@@ -405,6 +430,6 @@ async function main() {
   const cs = $('celebSuccess')
   watch(cs, () => { if (cs.classList.contains('show')) react('proud', L('thanks'), 5200, 'spin') }, { attributes: true, attributeFilter: ['class'] })
 
-  window.WonderBuddy = { run, say: (m) => say(m) }
+  window.WonderBuddy = { run, say: (m) => say(m), birthday: (n) => avatar.setBirthday(n), theme: (k) => avatar.setTheme(k) }
 }
 if (document.readyState === 'complete') main(); else addEventListener('load', () => (window.requestIdleCallback || setTimeout)(main))

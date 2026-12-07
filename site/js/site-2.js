@@ -4,7 +4,7 @@
   var OWNER_WA = '919459755408';       /* primary WhatsApp */
   var ALT_WA = '918219938169';         /* alternate WhatsApp */
   var EXTRAS_NOTE = 'Payment is taken for cakes only. Bundles and party supplies are added to your order with no payment now. We confirm them on WhatsApp and deliver them together with your cake.';
-  var UPI_ID = '8219938169@axl';   /* used for the Pay Now button (not shown to customers). Blank = hide UPI option */
+  var UPI_ID = '8219938169@axl';   /* PUBLIC: anyone can read this in view-source. Use a business UPI ID, not a personal number. Blank = hide UPI option */
   var UPI_NAME = 'Whisk & Wonder Cakes';
   var STORE_KEY = 'wnw_cart_v2';
   var KITCHEN = { lat: 32.083754, lon: 76.498323 };   /* Our kitchen, Arla */
@@ -485,7 +485,30 @@
   }
 
   var drawer, overlay;
+  /* ---------- bot check (Cloudflare Turnstile). Paste the public Site Key in index.html: <div id="coTurnstile" data-sitekey="..."> ---------- */
+  var tsId = null, tsLoading = false;
+  function tsKey() { var el = $('coTurnstile'); return el ? (el.getAttribute('data-sitekey') || '') : ''; }
+  function tsToken() { try { return (window.turnstile && tsId !== null) ? (window.turnstile.getResponse(tsId) || '') : ''; } catch (e) { return ''; } }
+  function tsReset() { try { if (window.turnstile && tsId !== null) { window.turnstile.reset(tsId); } } catch (e) { /* ignore */ } }
+  function tsInit() {
+    var key = tsKey();
+    if (!key || tsId !== null || tsLoading) { return; }
+    var draw = function () {
+      if (!window.turnstile || tsId !== null) { return; }
+      tsId = window.turnstile.render('#coTurnstile', { sitekey: key, appearance: 'interaction-only' });
+    };
+    if (window.turnstile) { draw(); return; }
+    tsLoading = true;
+    var s = document.createElement('script');
+    s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    s.async = true; s.defer = true;
+    s.onload = function () { tsLoading = false; draw(); };
+    s.onerror = function () { tsLoading = false; };
+    document.head.appendChild(s);
+  }
+
   function view(name) {
+    if (name === 'viewCheckout') { tsInit(); }
     ['viewCart', 'viewCheckout', 'viewDone'].forEach(function (v) { $(v).classList.toggle('active', v === name); });
     $('cartFoot').style.display = (name === 'viewCart' && cart.length) ? '' : 'none';
     $('cartTitle').textContent = name === 'viewCheckout' ? 'Checkout' : name === 'viewDone' ? 'Order Confirmed' : 'Your Cart';
@@ -665,6 +688,7 @@
     if (!/^[0-9+\s-]{10,15}$/.test(f.phone)) { coErr('Please enter a valid phone number.'); return; }
     if (f.mode === 'delivery' && f.addr.length < 8) { coErr('Please enter your full delivery address.'); return; }
     if (!f.date) { coErr('Please choose a delivery / pickup date.'); return; }
+    if (tsKey() && !tsToken()) { coErr('The security check is still loading. Please wait a moment and tap Place Order again, or message us on WhatsApp.'); return; }
     var cakes = cart.filter(function (l) { return !isQuote(l); }), extras = cart.filter(isQuote);
     var o = {
       id: newOrderId(), f: f, total: total(), discount: 0, delivery: 0, deliveryPending: deliveryPending(), deliveryKm: 0, extras: extras.length > 0,
@@ -714,13 +738,14 @@
     if (window.WWFx) { WWFx.spin(btn); }
     var saveErr = 'We could not place your order right now. Please try again, or message us on WhatsApp.';
     rewardApi('createOrder', {
-      orderId: o.id, name: f.name, phone: f.phone, email: f.email,
+      orderId: o.id, turnstileToken: tsToken(), name: f.name, phone: f.phone, email: f.email,
       items: cart.map(function (l) { return { id: l.id, size: l.size, qty: l.qty, opt: l.opt || '' }; }),
       total: o.total, delivery: o.delivery,
       rewardCode: o.f.code ? o.f.code.toUpperCase() : '',
       cakes: o.cakesText, extras: o.extrasText, date: f.date, payment: payLine,
       address: f.mode === 'pickup' ? 'PICKUP' : f.addr, slot: f.slot, message: f.msg, notes: f.notes
     }).then(function (j) {
+      tsReset();
       if (!j || !j.ok) {
         if (window.WWFx) { WWFx.reset(btn); }
         btn.disabled = false;
@@ -731,6 +756,7 @@
       var go = function () { if (window.WWFx) { WWFx.reset(btn); } btn.disabled = false; finish(o, payLine, status); };
       if (window.WWFx) { WWFx.success(btn, 'Order placed! We will confirm on WhatsApp.', go); } else { go(); }
     }).catch(function () {
+      tsReset();
       if (window.WWFx) { WWFx.reset(btn); }
       btn.disabled = false;
       coErr(saveErr);
