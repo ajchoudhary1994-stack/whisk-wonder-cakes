@@ -16,7 +16,7 @@ const csp = /Content-Security-Policy:\s*(.+)/.exec(headers)[1];
 const directive = (name) => (csp.split(";").map((d) => d.trim()).find((d) => d.startsWith(name + " ")) || "");
 assert.ok(!/unsafe-inline/.test(csp), "CSP must not contain unsafe-inline");
 assert.ok(!/unsafe-eval/.test(csp), "CSP must not contain unsafe-eval");
-assert.strictEqual(directive("script-src"), "script-src 'self' https://www.googletagmanager.com", "script-src: self plus Google Analytics loader only");
+assert.strictEqual(directive("script-src"), "script-src 'self' https://www.googletagmanager.com https://challenges.cloudflare.com", "script-src: self plus Google Analytics loader and Cloudflare Turnstile only");
 assert.strictEqual(directive("style-src"), "style-src 'self'");
 assert.ok(!/data:/.test(directive("img-src")), "img-src must not allow data: URIs");
 assert.ok(!/googleapis|gstatic/.test(csp), "no Google font hosts in the CSP");
@@ -157,6 +157,25 @@ ok("terms.html and 404.html: no inline script, style or handler");
   assert.ok(!/type="module" src="js\/buddy\.js"/.test(home) && /js\/perf\.js/.test(home), "mascot loads lazily via perf.js");
   assert.ok(/\/assets\/\*\s*\n\s*Cache-Control:/.test(read("_headers")), "assets have a cache header");
   ok("speed: videos start after load / in view; mascot loads after the page; assets cached");
+}
+
+// 6h2. Mascot: original cake renderer, flavours every 7 s, Himachal festivals and seasons, birthday mode
+{
+  const av = read("js/avatar-lite.js"), buddy = read("js/buddy.js");
+  assert.ok(/import \{ createAvatar \} from '\.\/avatar-lite\.js'/.test(buddy), "buddy.js uses the original renderer");
+  assert.ok(/FLAVOR_MS = 7000/.test(av) && /Strawberry/.test(av) && /Chocolate/.test(av) && /Vanilla/.test(av) && /Butterscotch/.test(av) && /Red Velvet/.test(av), "flavours change every 7 s");
+  assert.ok(/Original code written for this site/.test(av) && !/bible-strong/i.test(av), "no third-party avatar code");
+  assert.ok(/topi: \(o\)/.test(av) && /CX = \[46, 60, 74\]/.test(av), "gaddi topi on the left, candles on top");
+  for (const w of ["diwali", "holi", "lohri", "baisakhi", "himachalday", "kullu", "losar", "christmas", "rakhi", "sharadnav", "winter", "monsoon"]) assert.ok(new RegExp("k: '" + w + "'").test(av), "theme " + w);
+  assert.ok(/setBirthday/.test(buddy) && /pfOccasion/.test(buddy) && /avatar\.theme\(\)/.test(buddy), "birthday mode and festival greeting are wired in buddy.js");
+  // calendar logic (pure functions): load the module as ESM from a temp copy
+  const tmp = require("os").tmpdir() + "/ww-avatar-test.mjs";
+  require("fs").writeFileSync(tmp, av);
+  const exp = { "2027-10-29": "diwali", "2027-03-22": "holi", "2027-10-11": "kullu", "2027-04-15": "himachalday", "2027-04-13": "baisakhi", "2027-02-07": "losar", "2027-01-13": "lohri", "2026-12-25": "christmas", "2027-05-09": "mothers", "2027-01-15": "winter", "2027-07-10": "monsoon", "2027-06-01": "summer", "2027-04-02": "spring", "2027-11-20": "autumn" };
+  const script = "import('" + tmp.replace(/\\/g, "/") + "').then(m=>{const e=" + JSON.stringify(exp) + ";const o={};for(const d in e)o[d]=m.themeForDate(new Date(d+'T12:00:00')).key;console.log(JSON.stringify(o))})";
+  const got = JSON.parse(require("child_process").execFileSync(process.execPath, ["-e", script]).toString());
+  for (const d in exp) assert.equal(got[d], exp[d], d + " -> " + exp[d]);
+  ok("mascot: cake + gaddi topi, candles, 5+ flavours every 7 s, Himachal festivals/seasons, birthday mode");
 }
 
 // 6i. Phone UX: compact consent banner, mascot sits low-left, order-confirmed screen has no dead "Done" button

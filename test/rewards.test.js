@@ -26,7 +26,7 @@ const d1 = {
 const SECRET = "test-secret-0123456789012345678901234567890123";
 // Real limits are per client per hour. The tests make many calls from one (unknown) client, so raise them here.
 // The rate-limit behaviour itself is tested directly below with allowRequest().
-const ENVV = { REWARDS_SECRET: SECRET, RATE_LIMIT_ORDERS: "1000", RATE_LIMIT_OTHER: "1000", DB: d1 };
+const ENVV = { REWARDS_SECRET: SECRET, RATE_LIMIT_ORDERS: "1000", RATE_LIMIT_OTHER: "1000", RATE_LIMIT_GLOBAL: "10000", DB: d1 };
 let mod, handler, _pricing, _security;
 const call = (ev) => handler(ev, ENVV);
 
@@ -428,6 +428,61 @@ const ok = (name) => { pass++; console.log("PASS", name); };
     assert.strictEqual(post.statusCode, 410, "expired link cannot confirm payment");
     assert.strictEqual(stored("order:" + id).status === "paid", false, "order stays unpaid");
     ok("owner confirm links expire after 30 days for unpaid orders (page and button)");
+  }
+
+  // ---- v17 hardening ----
+  {
+    const order = (extra = {}) => ({ action: "createOrder", orderId: "ORD-" + crypto.randomBytes(4).toString("hex").toUpperCase().replace(/[01OI]/g, "A").slice(0, 6), phone: "9459755408", name: "Test", items: [{ id: "vanilla", size: "1 lb (500 g)", qty: 1 }], delivery: 0, total: 375, ...extra });
+    const run = (env, body) => handler({ httpMethod: "POST", headers: { "content-type": "application/json", "cf-connecting-ip": "7.7.7.7" }, body: JSON.stringify(body) }, env).then(parse);
+
+    // Names cannot carry links into emails
+    assert.strictEqual(_security.cleanName("Claim prize at evil.com now"), "Claim prize at now");
+    assert.ok(!/https?:|www\.|@|<|>/.test(_security.cleanName("see www.bad.com or http://x.y <script>")), "no links, @ or tags survive");
+    assert.strictEqual(_security.cleanName("Aarav Sharma"), "Aarav Sharma");
+    ok("customer names are stripped of links, domains, @ and tags");
+
+    // Turnstile: required when TURNSTILE_SECRET is set, verified with Cloudflare, token missing or rejected = no order
+    const realFetch = globalThis.fetch;
+    let verifyCalls = 0, verdict = true;
+    globalThis.fetch = async (u, o) => { if (String(u).includes("turnstile")) { verifyCalls++; return new Response(JSON.stringify({ success: verdict }), { status: 200 }); } return new Response("{}", { status: 200 }); };
+    const tsEnv = { ...ENVV, TURNSTILE_SECRET: "0x4AAAAAAA-test" };
+    let r = await run(tsEnv, order());
+    assert.strictEqual(r.ok, false, "no token: refused"); assert.strictEqual(verifyCalls, 0, "no token: Cloudflare not even called");
+    verdict = false; r = await run(tsEnv, order({ turnstileToken: "bad" }));
+    assert.strictEqual(r.ok, false, "rejected token: refused"); assert.strictEqual(verifyCalls, 1);
+    verdict = true; const good = order({ turnstileToken: "good" }); r = await run(tsEnv, good);
+    assert.strictEqual(r.ok, true, r.message); assert.ok(exists("order:" + good.orderId), "order saved after a passed check");
+    globalThis.fetch = realFetch;
+    ok("Turnstile: orders need a valid token when TURNSTILE_SECRET is set");
+
+    // Global hourly cap across all visitors
+    const capEnv = { ...ENVV, RATE_LIMIT_GLOBAL: "2" };
+    const a = await handler({ httpMethod: "POST", headers: { "content-type": "application/json", "cf-connecting-ip": "1.1.1.1" }, body: JSON.stringify(order()) }, capEnv);
+    const b2 = await handler({ httpMethod: "POST", headers: { "content-type": "application/json", "cf-connecting-ip": "2.2.2.2" }, body: JSON.stringify(order()) }, capEnv);
+    const c = await handler({ httpMethod: "POST", headers: { "content-type": "application/json", "cf-connecting-ip": "3.3.3.3" }, body: JSON.stringify(order()) }, capEnv);
+    sqlite.prepare("DELETE FROM kv WHERE k LIKE 'rl:orders-all:%'").run();
+    assert.strictEqual(c.statusCode, 429, "third order in the hour from a different IP is held back by the global cap");
+    ok("global order cap blocks IP-rotating bots");
+
+    // Reward codes belong to the phone they were earned on
+    seedCode("RWD-PHONE2", "ORD-SEEDXX"); const row = JSON.parse(sqlite.prepare("SELECT v FROM kv WHERE k='code:RWD-PHONE2'").get().v); row.phone = "9459755408";
+    sqlite.prepare("UPDATE kv SET v=? WHERE k='code:RWD-PHONE2'").run(JSON.stringify(row));
+    r = await run(ENVV, order({ phone: "9811122233", rewardCode: "RWD-PHONE2", total: 325 }));
+    assert.strictEqual(r.ok, false); assert.ok(/different phone/.test(r.message), r.message);
+    assert.strictEqual(stored("code:RWD-PHONE2").status, "unused", "code not burned by the refused order");
+    r = await run(ENVV, order({ phone: "94597 55408", rewardCode: "RWD-PHONE2", total: 325 }));
+    assert.strictEqual(r.ok, true, r.message);
+    ok("reward code only works with the phone number it was issued to");
+
+    // Paid orders: confirm page closes after PAID_LINK_DAYS
+    const pid = "ORD-PAIDEX"; await (await _security.store()).setJSON("order:" + pid, { id: pid, status: "paid", name: "Old", phone: "9459755408", total: 375, paidAt: new Date(Date.now() - 15 * 86400000).toISOString(), createdAt: now0() });
+    function now0() { return new Date(Date.now() - 16 * 86400000).toISOString(); }
+    const gp = await handler({ httpMethod: "GET", headers: {}, queryStringParameters: { action: "confirm", id: pid, s: sign("confirm", pid) } }, ENVV);
+    assert.strictEqual(gp.statusCode, 410, "15-day-old paid link is closed");
+    assert.ok(!/9459755408|Old/.test(gp.body), "closed page shows no customer details");
+    const pid2 = "ORD-PAIDOK"; await (await _security.store()).setJSON("order:" + pid2, { id: pid2, status: "paid", name: "New", phone: "9459755408", total: 375, paidAt: new Date().toISOString(), createdAt: now0() });
+    assert.strictEqual((await handler({ httpMethod: "GET", headers: {}, queryStringParameters: { action: "confirm", id: pid2, s: sign("confirm", pid2) } }, ENVV)).statusCode, 200, "recent paid link still works");
+    ok("owner confirm page closes 14 days after payment (customer details no longer shown)");
   }
 
   console.log(`\nAll ${pass} checks passed.`);
