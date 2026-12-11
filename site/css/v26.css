@@ -79,3 +79,10 @@
   .trust-copy h3 { font-size: 1.14rem; }
 }
 .trust-regno { white-space: nowrap; }
+
+/* Gold headings for the trust section (higher specificity so they always win) */
+.hero-proof.trust-block .trust-title { color: #e8c76a !important; }
+.hero-proof.trust-block .trust-title::before { background: #d4af37 !important; }
+.hero-proof.trust-block .trust-copy h3 { color: #e8c76a !important; font-weight: 700; }
+.hero-proof.trust-block .trust-copy p { color: #fffdf8 !important; }
+.hero-proof.trust-block .trust-copy p.trust-reg { color: #e8c76a !important; }
