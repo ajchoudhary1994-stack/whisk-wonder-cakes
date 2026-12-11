@@ -551,7 +551,7 @@
     var wa = $('infoWa');
     wa.setAttribute('data-msg', 'Hi Whisk & Wonder, I want to know about ' + d.name);
     wa.textContent = priced ? 'Ask on WhatsApp' : (d.cta === 'wa' ? 'Ask on WhatsApp' : 'Ask on WhatsApp');
-    $('infoFine').textContent = priced ? (minPrice(p) ? 'The price is shown in your cart. Delivery charges, if any, are confirmed on WhatsApp.' : 'Add it to your cart with no payment now. We confirm the details on WhatsApp and deliver it together with your cake.') : (key in INFO && INFO[key].tag === 'Available on request' ? 'Availability and price are confirmed on WhatsApp.' : '');
+    $('infoFine').textContent = priced ? (minPrice(p) ? 'The price is shown in your cart. Delivery is ₹20 for the first 1 km, then ₹10 per extra km, confirmed on WhatsApp.' : 'Add it to your cart with no payment now. We confirm the details on WhatsApp and deliver it together with your cake.') : (key in INFO && INFO[key].tag === 'Available on request' ? 'Availability and price are confirmed on WhatsApp.' : '');
     $('infoModal').classList.add('open'); $('infoModal').setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
     $('infoModal').querySelector('.info-card').scrollTop = 0;
