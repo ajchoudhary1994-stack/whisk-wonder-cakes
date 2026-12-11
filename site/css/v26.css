@@ -42,3 +42,14 @@
 /* Order confirmed: low-key text button under the main actions */
 .done-back { display: block; margin: .4rem auto 0; padding: .7rem 1rem; background: none; border: 0; color: #4B2E2B; font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; min-height: 44px; }
 .done-back:focus-visible { outline: 3px solid #D4AF37; outline-offset: 3px; border-radius: 6px; }
+
+/* FSSAI registration badge (hero + footer) */
+.fssai-badge { display: flex; align-items: center; gap: .7rem; width: fit-content; max-width: 100%; padding: .45rem .8rem .45rem .6rem; background: #fff; color: #4B2E2B; border-radius: 12px; font-size: .8rem; line-height: 1.35; box-shadow: 0 2px 10px rgba(0,0,0,.14); }
+.fssai-badge img { height: 38px; width: auto; display: block; flex: 0 0 auto; }
+.fssai-badge strong { letter-spacing: .04em; font-size: .86rem; }
+.fssai-footer { margin: 0 0 1.2rem; }
+.fssai-footer img { height: 34px; }
+
+/* Why Us: 9 cards sit evenly (3x3 on desktop, last card full width on phones) */
+@media (min-width: 1080px) { .why-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 719px) { .why-grid > .why-card:last-child:nth-child(odd) { grid-column: 1 / -1; } }
