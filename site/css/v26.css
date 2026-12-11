@@ -55,4 +55,8 @@
 @media (max-width: 719px) { .why-grid > .why-card:last-child:nth-child(odd) { grid-column: 1 / -1; } }
 
 /* Hero FSSAI badge image (uploaded artwork) */
-.fssai-hero-img { display: block; width: min(260px, 100%); height: auto; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,.14); }
+.hero-proof .fssai-hero-img { display: block; box-sizing: border-box; align-self: flex-start; width: 100%; max-width: 100%; height: auto; aspect-ratio: 800 / 273; object-fit: contain; margin: .2rem 0 0; background: none; border-radius: 0; box-shadow: none; }
+@media (min-width: 860px) {
+  .hero-proof { display: block; max-width: 468px; }
+  .hero-proof .fssai-hero-img { display: block; width: 100%; max-width: 468px; height: 170px; aspect-ratio: auto; object-fit: contain; box-sizing: border-box; padding: 18px 22px; margin: 1.4rem 0 0; background: #2b1a16; border-radius: 14px; box-shadow: 0 10px 30px -12px rgba(0,0,0,.6); }
+}
