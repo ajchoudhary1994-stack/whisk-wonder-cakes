@@ -1,0 +1,31 @@
+/* v32: calmer hero CTAs, balanced text wrapping, 44px touch targets */
+.eyebrow{text-wrap:balance}
+.hero-title,.section-title{text-wrap:balance}
+.hero-sub,.section-sub,.footer-quote{text-wrap:pretty}
+.hero-actions{align-items:center}
+.btn-quiet{background:transparent;border:0;box-shadow:none;color:var(--ivory);min-height:44px;padding:.75rem .5rem;text-decoration:underline;text-decoration-color:rgba(212,175,55,.6);text-underline-offset:.4em;-webkit-backdrop-filter:none;backdrop-filter:none;transition:color .3s cubic-bezier(.22,1,.36,1),text-decoration-color .3s cubic-bezier(.22,1,.36,1)}
+.btn-quiet:after{display:none}
+.btn-quiet:hover{color:var(--gold-soft);text-decoration-color:var(--gold);transform:none}
+.hero-actions .btn-quiet{animation:heroFade .3s ease-out 1.18s backwards}
+.size-plus{width:44px;height:44px}
+.chip,.map-btn,.back-to-top,.cart-x{min-height:44px}
+.back-to-top,.cart-x{min-width:44px}
+.social-row a{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+.footer ul a,.footer-bottom a,.footer button{display:inline-flex;align-items:center;min-height:44px}
+@media (prefers-reduced-motion:reduce){.btn-quiet{transition:none;animation:none}}
+.hero-actions .btn-quiet{padding-inline:0}
+.footer li{margin-block:0}.footer-bottom a{padding-inline:0}
+/* Feedback link mode: only the feedback form is shown */
+.fb-back{display:none}
+.fb-only main>*:not(#celebration),.fb-only .nav-links,.fb-only .nav-right,.fb-only .mobile-menu,.fb-only .footer,.fb-only .call-float,.fb-only .whatsapp-float,.fb-only .back-to-top,.fb-only .ww-buddy,.fb-only .progress-ribbon{display:none!important}
+.fb-only .fb-back{display:block;text-align:center;padding:0 0 3rem}
+.fb-only .fb-home{display:inline-flex;align-items:center;min-height:44px;color:var(--brown);text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:.4em}
+.fb-only #celebration{min-height:100vh}
+/* Google review card on the thank you screen */
+.celeb-review{margin-top:1.5rem;padding:1.25rem;border:1px solid rgba(212,175,55,.45);border-radius:16px;background:rgba(255,253,248,.6);text-align:center}
+.celeb-review h4{font-family:inherit;font-size:1.05rem;font-weight:700;color:var(--brown);margin:0 0 .4rem}
+.celeb-review p{font-size:.9rem;color:var(--brown);opacity:.85;margin:0 0 1rem;text-wrap:pretty}
+/* Google review button inside the feedback form */
+.celeb-gform{margin-top:1.25rem;padding:1rem;border:1.5px solid var(--gold);border-radius:16px;background:rgba(212,175,55,.12);text-align:center}
+.celeb-gform-title{margin:0 0 .75rem;font-weight:700;color:var(--brown);text-wrap:balance}
+.celeb-gform-btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;width:100%}
