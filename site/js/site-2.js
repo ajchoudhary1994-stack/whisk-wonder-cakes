@@ -93,7 +93,7 @@
       "kind": "party",
       "name": "Metallic Balloons",
       "tag": "Party Store",
-      "desc": "Shiny gold, rose-gold and silver foil balloons — rounds, stars and hearts that make every photo pop.",
+      "desc": "Shiny gold, rose-gold and silver foil balloons, rounds, stars and hearts that make every photo pop.",
       "details": [
         "Gold, rose-gold and silver finishes",
         "Rounds, stars and hearts",
@@ -157,7 +157,7 @@
       "kind": "party",
       "name": "Party Caps & Hats",
       "tag": "Party Store",
-      "desc": "Colourful cone caps and hats for kids and grown-ups — because everyone should wear one.",
+      "desc": "Colourful cone caps and hats for kids and grown-ups, because everyone should wear one.",
       "details": [
         "Colourful cone caps",
         "Sizes for kids and adults",
@@ -190,7 +190,7 @@
       "name": "Birthday Starter",
       "tag": "Simple & sweet",
       "emoji": "🎂",
-      "desc": "Everything for a lovely home birthday — a 1 kg cake with the essentials to set the mood.",
+      "desc": "Everything for a lovely home birthday, a 1 kg cake with the essentials to set the mood.",
       "details": [
         "1 kg cake of your choice",
         "10 pastel balloons",
@@ -215,7 +215,7 @@
       "tag": "Colourful & fun",
       "emoji": "🎈",
       "badge": "Most popular",
-      "desc": "A colourful kids' party in one box — cake, loads of balloons, caps and poppers.",
+      "desc": "A colourful kids' party in one box, cake, loads of balloons, caps and poppers.",
       "details": [
         "1 kg cake of your choice",
         "20 pastel balloons",
@@ -264,7 +264,7 @@
       "name": "Grand Celebration",
       "tag": "For big gatherings",
       "emoji": "🎉",
-      "desc": "Our biggest bundle for milestone birthdays and family functions — a 2 kg cake and the full decor set.",
+      "desc": "Our biggest bundle for milestone birthdays and family functions, a 2 kg cake and the full decor set.",
       "details": [
         "2 kg cake of your choice",
         "10 metallic + 20 pastel balloons",
@@ -303,13 +303,13 @@
       desc: 'Birthdays, promotions, farewells and every small win deserve a cake baked just for the moment.',
       details: ['Baked fresh only after you order', '100% eggless, premium ingredients', 'Any flavour from our menu', 'Name or message on the cake on request'] },
     anniversary: { art: '💞', name: 'Anniversary Cakes', tag: 'Cherish', cta: 'shop',
-      desc: 'Elegant cakes for couples and families — soft cream, rosettes and a finish that looks as good as it tastes.',
+      desc: 'Elegant cakes for couples and families, soft cream, rosettes and a finish that looks as good as it tastes.',
       details: ['Rosette, floral and drip finishes', 'Names and messages piped on request', 'Pairs well with metallic balloons from our Party Store'] },
     wedding: { art: '💍', name: 'Wedding Cakes', tag: 'Forever', cta: 'wa',
       desc: 'Wedding and engagement cakes are made to order. Share the date, number of guests and your design idea on WhatsApp and we will confirm what is possible and the price.',
       details: ['Designed from your reference photo', 'Weight depends on number of guests', 'Please book as early as you can'] },
     kids: { art: '🧸', name: 'Kids Theme Cakes', tag: 'Delight', cta: 'shop',
-      desc: 'Cartoon, colour or character themes for your little one’s big day — made fresh and fun.',
+      desc: 'Cartoon, colour or character themes for your little one’s big day, made fresh and fun.',
       details: ['Theme and colours of your choice', 'Share a reference photo on WhatsApp', 'Add caps, balloons and poppers from the Party Store'] },
     custom: { art: '🎨', name: 'Custom Design Cakes', tag: 'Made for you', cta: 'wa',
       desc: 'Have a design in mind? Share a reference photo or theme and we will recreate it in fondant, buttercream or a semi-naked finish.',
@@ -318,7 +318,7 @@
       desc: 'Big foil numbers and letters to spell out an age, a name or a message.',
       details: ['Numbers and letters on request', 'Gold, rose-gold and silver colours', 'Tell us the name or age and we confirm availability and price'] },
     'cake-toppers': { art: '🎂', name: 'Cake Toppers', tag: 'Available on request', cta: 'wa',
-      desc: 'Toppers for the top of your cake — Happy Birthday, Anniversary, names and themes.',
+      desc: 'Toppers for the top of your cake, Happy Birthday, Anniversary, names and themes.',
       details: ['Message and theme toppers', 'Matches the cake design you order', 'Availability and price confirmed on WhatsApp'] },
     streamers: { art: '🎀', name: 'Streamers & Curtains', tag: 'Available on request', cta: 'wa',
       desc: 'Foil curtains and streamers for a shimmering photo backdrop.',
@@ -551,7 +551,7 @@
     var wa = $('infoWa');
     wa.setAttribute('data-msg', 'Hi Whisk & Wonder, I want to know about ' + d.name);
     wa.textContent = priced ? 'Ask on WhatsApp' : (d.cta === 'wa' ? 'Ask on WhatsApp' : 'Ask on WhatsApp');
-    $('infoFine').textContent = priced ? (minPrice(p) ? 'The price is shown in your cart. Delivery is ₹20 for the first 1 km, then ₹10 per extra km, confirmed on WhatsApp.' : 'Add it to your cart with no payment now. We confirm the details on WhatsApp and deliver it together with your cake.') : (key in INFO && INFO[key].tag === 'Available on request' ? 'Availability and price are confirmed on WhatsApp.' : '');
+    $('infoFine').textContent = priced ? (minPrice(p) ? 'The price is shown in your cart. Delivery charges, if any, are confirmed on WhatsApp.' : 'Add it to your cart with no payment now. We confirm the details on WhatsApp and deliver it together with your cake.') : (key in INFO && INFO[key].tag === 'Available on request' ? 'Availability and price are confirmed on WhatsApp.' : '');
     $('infoModal').classList.add('open'); $('infoModal').setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
     $('infoModal').querySelector('.info-card').scrollTop = 0;

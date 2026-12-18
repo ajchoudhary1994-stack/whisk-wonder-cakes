@@ -250,6 +250,9 @@ document.addEventListener('DOMContentLoaded', function () {
           var p = document.createElement('p'); p.style.margin = '0';
           p.textContent = 'Thank you, your feedback is already saved. Your reward code is ' + j.code + ' (₹50 OFF on any future order).';
           celebLocked.appendChild(p);
+          var gr = document.createElement('a'); gr.className = 'btn btn-gold'; gr.style.marginTop = '1rem';
+          gr.href = 'https://g.page/r/CZ0mtWwT_jKaEBM/review'; gr.target = '_blank'; gr.rel = 'noopener'; gr.textContent = 'Review us on Google';
+          celebLocked.appendChild(gr);
         } else if (j && j.ok) {
           fbState = { id: fbId, t: fbT };
           if (j.name) { document.getElementById('celebName').value = j.name; }
@@ -335,6 +338,12 @@ document.addEventListener('DOMContentLoaded', function () {
       /* Open a blank tab right now, on the tap, so mobile browsers do not block it.
          It is sent to WhatsApp once the server has issued the code. */
       var waWin = window.open('', '_blank');
+      /* Best effort: also open the Google review page. WhatsApp is opened first because it matters most,
+         so a browser that allows only one new tab still gives us the WhatsApp message. If this one is blocked,
+         the Google buttons on the page are still there. */
+      var gBtn = document.getElementById('celebGoogle');
+      var gWin = (gBtn && gBtn.href) ? window.open(gBtn.href, '_blank') : null;
+      if (gWin) { try { gWin.opener = null; } catch (e1) { /* fine */ } }
 
       rewardApi('feedbackSubmit', { orderId: fbState.id, token: fbState.t, rating: starChecked.value, feedback: fields.feedback, occasion: occasionLabel, date: fields.date, recipient: fields.recipient, relation: relationLabel }).then(function (j) {
         if (!j || !j.code) { throw new Error((j && j.message) || 'Something went wrong. Please try again, or message us directly on WhatsApp.'); }
@@ -351,11 +360,14 @@ document.addEventListener('DOMContentLoaded', function () {
         /* The feedback is already saved on the server (and emailed to the owner) by feedbackSubmit above. */
         return Promise.resolve().then(function () {
           celebCodeEl.textContent = code;
+          var grt = document.getElementById('celebReviewText');
+          if (gWin && grt) { grt.textContent = 'Your Google review page is open in another tab. It is optional and has no link to your reward code.'; }
           celebForm.classList.add('hide');
           celebSuccess.classList.add('show');
         });
       }).catch(function (err) {
         if (waWin) { waWin.close(); }
+        if (gWin) { gWin.close(); }
         submitBtn.disabled = false;
         celebError.textContent = (err && err.message) || 'Something went wrong. Please try again, or message us directly on WhatsApp.';
         celebError.classList.add('show');
