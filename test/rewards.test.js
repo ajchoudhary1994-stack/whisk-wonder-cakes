@@ -485,5 +485,43 @@ const ok = (name) => { pass++; console.log("PASS", name); };
     ok("owner confirm page closes 14 days after payment (customer details no longer shown)");
   }
 
+  // ---- Google Sheet: one row per order, updated on payment and feedback; never blocks an order ----
+  {
+    const sheetCalls = [];
+    const rfS = globalThis.fetch;
+    let sheetDown = false;
+    globalThis.fetch = async (url, opts) => {
+      if (String(url).includes("script.google.com")) { sheetCalls.push({ url: String(url), body: JSON.parse(opts.body), headers: opts.headers }); if (sheetDown) throw new Error("down"); }
+      return { ok: true, status: 200 };
+    };
+    const ENVS = { ...ENVV, SHEET_WEBHOOK_URL: "https://script.google.com/macros/s/TEST/exec", SHEET_WEBHOOK_TOKEN: "sheet-token" };
+    const hs = (ev) => handler(ev, ENVS);
+    const sid = "ORD-SHEETA";
+    try {
+      let rs = parse(await hs({ httpMethod: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "createOrder", orderId: sid, phone: "9459755408", name: "Sheet Test", items: [{ id: "vanilla", size: "1 lb (500 g)", qty: 1 }], delivery: 0, total: 375, address: "Arla Palampur", date: "2026-12-25", slot: "4 PM" }) }));
+      assert.strictEqual(rs.ok, true, rs.message);
+      await hs({ httpMethod: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ do: "confirm", id: sid, s: sign("confirm", sid) }).toString() });
+      rs = parse(await hs({ httpMethod: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "feedbackSubmit", orderId: sid, token: sign("feedback", sid), rating: 4, feedback: "Soft cake" }) }));
+      assert.strictEqual(rs.ok, true, rs.message);
+      assert.deepStrictEqual(sheetCalls.map((c) => c.body.event), ["created", "paid", "feedback"]);
+      assert.ok(sheetCalls.every((c) => c.body.token === "sheet-token" && c.body.order.orderId === sid), "token and order id on every row update");
+      assert.strictEqual(sheetCalls[0].body.order.phone, "9459755408");
+      assert.strictEqual(sheetCalls[0].body.order.total, 375);
+      assert.strictEqual(sheetCalls[0].body.order.status, "pending");
+      assert.strictEqual(sheetCalls[1].body.order.status, "paid");
+      assert.strictEqual(sheetCalls[2].body.order.rating, 4);
+      assert.match(sheetCalls[2].body.order.rewardCode, /^RWD-[A-Z2-9]{6}$/);
+      sheetDown = true;
+      const sid2 = "ORD-SHEETB";
+      const rs2 = parse(await hs({ httpMethod: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "createOrder", orderId: sid2, phone: "9459755408", name: "Sheet Down", items: [{ id: "vanilla", size: "1 lb (500 g)", qty: 1 }], delivery: 0, total: 375 }) }));
+      assert.strictEqual(rs2.ok, true, "order succeeds even when the sheet is down");
+      assert.strictEqual(exists("order:" + sid2), true);
+      globalThis.fetch = async (url) => { if (String(url).includes("script.google.com")) throw new Error("must not be called"); return { ok: true, status: 200 }; };
+      const rs3 = parse(await call({ httpMethod: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "createOrder", orderId: "ORD-SHEETC", phone: "9459755408", name: "No Sheet", items: [{ id: "vanilla", size: "1 lb (500 g)", qty: 1 }], delivery: 0, total: 375 }) }));
+      assert.strictEqual(rs3.ok, true, "no SHEET_WEBHOOK_URL means no sheet call");
+    } finally { globalThis.fetch = rfS; }
+    ok("Google Sheet: one row per order is written on create, paid and feedback; a down sheet never blocks an order; off when not configured");
+  }
+
   console.log(`\nAll ${pass} checks passed.`);
 })().catch((e) => { console.error("FAIL:", e.message); process.exit(1); });
