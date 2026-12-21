@@ -19,6 +19,8 @@
 //     OWNER_EMAIL, BREVO_API_KEY, BREVO_SENDER_EMAIL   optional. Email alerts.
 //     TURNSTILE_SECRET   recommended (Secret). Cloudflare Turnstile secret key. When set, every new order must pass the check.
 //     RATE_LIMIT_GLOBAL  optional. Max new orders per hour from everyone together (default 60).
+//     SHEET_WEBHOOK_URL  optional. Google Apps Script web app URL that writes each order to a Google Sheet.
+//     SHEET_WEBHOOK_TOKEN optional. Shared password the Apps Script checks (set the same value in both places).
 //     PAID_LINK_DAYS     optional. Days the owner confirm page stays open after payment (default 14).
 //     REWARD_BIND_PHONE  optional. Set to "off" to let a reward code be used with any phone number.
 
@@ -378,6 +380,29 @@ async function notifyOwner(order, link) {
   } catch (e) { logEvent("ntfy_failed", { error: e && e.name }); /* alert failed, the order is still saved */ }
 }
 
+// ---------- Order sheet (Google Sheets) ----------
+// Optional. When SHEET_WEBHOOK_URL is set, every order is written to a Google Sheet by a small Apps Script (see
+// GOOGLE-SHEET-SETUP.md). One row per order: created, then updated when payment is confirmed and when feedback arrives.
+// The script finds the row by order id, so a retry never makes a duplicate. A sheet problem never blocks an order.
+async function logToSheet(evt, order) {
+  if (!ENV.SHEET_WEBHOOK_URL || !order) return;
+  const fb = order.feedback || {};
+  const row = {
+    orderId: order.id, createdAt: order.createdAt, status: order.status, name: order.name, phone: order.phone, email: order.email,
+    date: order.date, slot: order.slot, cakes: order.cakes, extras: order.extras, message: order.message, address: order.address,
+    notes: order.notes, delivery: order.delivery, discount: order.discount, total: order.total, payment: order.payment,
+    usedRewardCode: order.usedRewardCode, paidAt: order.paidAt, rating: fb.rating, feedback: fb.text, occasion: fb.occasion,
+    recipient: fb.recipient, relation: fb.relation, rewardCode: order.rewardCode,
+  };
+  try {
+    await fetchWithRetry(ENV.SHEET_WEBHOOK_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ token: ENV.SHEET_WEBHOOK_TOKEN || "", event: evt, order: row }),
+    });
+  } catch (e) { logEvent("sheet_failed", { id: order.id, error: e && e.name }); /* the order is still saved */ }
+}
+
 // ---------- Owner confirm pages ----------
 
 const BTN = "display:inline-block;background:#c9a441;color:#2a1d18;padding:.8rem 1.1rem;border-radius:999px;text-decoration:none;font-weight:600;border:0;font-size:1rem;cursor:pointer";
@@ -472,6 +497,7 @@ async function confirmSubmit(idRaw, s) {
       order = paidOrder;
       logEvent("order_paid", { id });
       justConfirmed = true;
+      await logToSheet("paid", order);
       await sendEmail(order.email, order.name, "Payment received for order " + id, paymentConfirmedEmail(order));
     } else {
       // Another click won the race. Reload and never send a second payment-confirmation email.
@@ -650,6 +676,7 @@ const handle = async (event) => {
       logEvent("order_created", { id, total: payable, discount, items: order.items ? order.items.length : undefined });
       const link = await confirmUrl(id);
       await notifyOwner(order, link);
+      await logToSheet("created", order);
       await sendEmail(ENV.OWNER_EMAIL, "Owner", "New order " + id + " from " + order.name, ownerOrderEmail(order, link));
       // The customer email goes to whatever address was typed, so cap it per address. Otherwise the order form
       // could be used to send unwanted mail to someone else's inbox. The order itself is saved either way.
@@ -716,6 +743,7 @@ const handle = async (event) => {
       await sendEmail(ENV.OWNER_EMAIL, "Owner", "Feedback for order " + id + " (" + rating + " stars)",
         `<div style="font-family:Arial,sans-serif;color:#3b2a24;line-height:1.5"><h2 style="margin:0 0 .4rem">Feedback for order ${esc(id)}</h2><ul><li><b>Name:</b> ${esc(order.name)}</li><li><b>Rating:</b> ${esc(rating)} of 5</li><li><b>Occasion:</b> ${esc(clean(b.occasion, 80) || "-")}</li><li><b>Feedback:</b> ${esc(clean(b.feedback, 1000) || "-")}</li><li><b>Reward code issued:</b> ${esc(code)}</li></ul></div>`);
       logEvent("reward_issued", { id });
+      await logToSheet("feedback", updatedOrder);
       return json(200, { ok: true, code });
     }
     /* Checkout: is this reward code usable? (read only) */
