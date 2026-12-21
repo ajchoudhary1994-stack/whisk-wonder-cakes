@@ -29,3 +29,22 @@
 .celeb-gform{margin-top:1.25rem;padding:1rem;border:1.5px solid var(--gold);border-radius:16px;background:rgba(212,175,55,.12);text-align:center}
 .celeb-gform-title{margin:0 0 .75rem;font-weight:700;color:var(--brown);text-wrap:balance}
 .celeb-gform-btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;width:100%}
+.hero-actions .btn-quiet{margin-inline:.5rem}
+/* Hero: no tall empty space on desktop mode phones and tablets */
+@media (min-width:700px){.hero{min-height:min(100svh,56.25vw)!important}}
+/* Header: keep the logo and menu on one line each */
+.logo-word,.nav-links a{white-space:nowrap}
+@media (min-width:769px) and (max-width:1180px){.nav-links{gap:.7rem}.nav-links a{font-size:.78rem}.logo-word{font-size:1rem}.logo-img{width:44px;height:44px}.nav-right .btn{padding-inline:.8rem;font-size:.8rem}}
+@media (min-width:700px){.hero-content{padding-top:8rem!important}}
+/* Phone: WhatsApp button first, then Call now and View collection one under the other */
+/* (removed: the hero has one button now) */
+/* Phone: hero badges in one column, one under the other */
+@media (max-width:699px){.hero-badges{display:flex;flex-direction:column;align-items:flex-start;gap:.55rem}}
+
+/* Phone: the signature section button sits in the centre, under the centred text */
+@media (max-width:699px){.signature .hero-actions{justify-content:center}}
+/* Footer legal links: one row, same height, same baseline */
+.footer-legal{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:0 1.5rem}
+.footer-legal a,.footer-legal button{display:inline-flex;align-items:center;min-height:44px;margin:0;padding:0;font:inherit;line-height:1.2;color:inherit;background:none;border:0;text-decoration:underline;cursor:pointer}
+/* Phone: leave room under the footer links so the floating call and WhatsApp buttons never cover them */
+@media (max-width:699px){.footer-legal{padding-right:5.5rem;padding-bottom:6rem}}
