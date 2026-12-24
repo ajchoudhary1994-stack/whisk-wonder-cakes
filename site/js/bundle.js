@@ -666,7 +666,7 @@ document.addEventListener('DOMContentLoaded', function () {
       "occasions": "Birthdays, family dinners & timeless celebrations",
       "servings": "1 lb serves 4 to 6 · 2 lb serves 8 to 12 · 3 lb serves 14 to 18",
       "details": [
-        "Sponge & cream: Feather-light dark cocoa sponge layered with fresh whipped cream and dark cherry compote",
+        "Sponge & cream: Feather-light dark cocoa sponge layered with fresh whipped cream and juicy dark cherries",
         "Finish: Hand-curled chocolate shavings, piped cream rosettes and glossy cherries",
         "Ideal for: Birthdays, family get-togethers and chocolate-cherry lovers",
         "Serving guide: 1 lb (4–6 guests), 2 lb (8–12 guests), 3 lb (14–18 guests)"
@@ -710,7 +710,7 @@ document.addEventListener('DOMContentLoaded', function () {
       "occasions": "Kids' birthdays, baby showers & cheerful surprises",
       "servings": "1 lb serves 4 to 6 · 2 lb serves 8 to 12 · 3 lb serves 14 to 18",
       "details": [
-        "Sponge & cream: Fluffy eggless sponge layered with sweet strawberry cream and berry compote",
+        "Sponge & cream: Fluffy eggless sponge layered with light strawberry cream and sweet strawberry crush",
         "Finish: Soft pink glaze drip, hand-piped cream rosettes and fresh strawberry accents",
         "Ideal for: Kids' parties, baby showers and cheerful birthday tables",
         "Serving guide: 1 lb (4–6 guests), 2 lb (8–12 guests), 3 lb (14–18 guests)"
@@ -727,13 +727,13 @@ document.addEventListener('DOMContentLoaded', function () {
       "name": "Butterscotch",
       "tag": "Rich & Indulgent",
       "perLb": 425,
-      "shortDesc": "Warm buttery vanilla sponge paired with silky caramel cream, golden drip, and house-style crunchy praline bits.",
-      "flavourProfile": "Toasted caramel cream, buttery vanilla sponge & crisp praline crunch",
+      "shortDesc": "Warm buttery vanilla sponge paired with silky butterscotch cream, a golden caramel drip, and crunchy butterscotch bits.",
+      "flavourProfile": "Silky butterscotch cream, buttery vanilla sponge & crunchy butterscotch bits",
       "occasions": "Kids' birthdays, milestone dinners & housewarmings",
       "servings": "1 lb serves 4 to 6 · 2 lb serves 8 to 12 · 3 lb serves 14 to 18",
       "details": [
-        "Sponge & cream: Rich eggless vanilla sponge filled with velvety butterscotch cream and caramelized crunch",
-        "Finish: Glossy golden caramel drip with crunchy butterscotch praline around the base",
+        "Sponge & cream: Rich eggless vanilla sponge filled with velvety butterscotch cream and crunchy butterscotch bits",
+        "Finish: Glossy golden caramel drip with crunchy butterscotch bits around the base",
         "Ideal for: Family celebrations, kids' parties and caramel enthusiasts",
         "Serving guide: 1 lb (4–6 guests), 2 lb (8–12 guests), 3 lb (14–18 guests)"
       ],
@@ -774,7 +774,7 @@ document.addEventListener('DOMContentLoaded', function () {
       "perLb": 375,
       "badge": "Most Demanding",
       "shortDesc": "Our purest, cloud-soft eggless vanilla sponge with silky cream frosting, adorned with hand-piped roses and gold pearls.",
-      "flavourProfile": "Aromatic Madagascar-style vanilla sponge & silky ivory whipped cream",
+      "flavourProfile": "Classic aromatic vanilla sponge & silky ivory whipped cream",
       "occasions": "Weddings, anniversaries, classic birthdays & custom themes",
       "servings": "1 lb serves 4 to 6 · 2 lb serves 8 to 12 · 3 lb serves 14 to 18",
       "details": [

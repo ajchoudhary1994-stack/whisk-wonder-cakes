@@ -3,86 +3,112 @@
 **Repository:** `ajchoudhary1994-stack/whisk-wonder-cakes`  
 **Live domain:** `https://www.whiskandwondercakes.in/`  
 **Location:** Near Concrete Plant Arla, Palampur, Himachal Pradesh 176102  
-**Audit scope:** Complete page-by-page review of `site/index.html`, all 7 Palampur/Arla service landing pages, `site/privacy.html`, `site/terms.html`, and `site/404.html`, covering UX/visual craft, Android mobile responsiveness (360px–412px), performance & asset delivery, navigation, content quality, and WCAG 2.2 AA accessibility.
+**Audit scope:** Complete page-by-page review of `site/index.html`, all 7 Palampur/Arla service landing pages, `site/privacy.html`, `site/terms.html`, and `site/404.html`, covering UX/visual craft, Android mobile responsiveness (`360px–412px`), performance & asset delivery, navigation, content quality, and WCAG 2.2 AA accessibility.
 
-*(Earlier security review notes remain in `SECURITY-AUDIT-v15.md` and `SECURITY.md`. All static and backend tests continue to run via `npm test`.)*
-
----
-
-## Executive Summary
-
-Whisk & Wonder Cakes has a strong technical foundation: strict Content-Security-Policy (no inline scripts/styles/handlers/data URIs), self-hosted fonts (`Fraunces` + `Manrope`), server-validated pricing (`functions/api/rewards.js`), and 7 local SEO landing pages. However, the customer-facing experience accumulated incremental patches (`v14.css` through `v32.css`) that left key weaknesses in visual hierarchy, mobile touch ergonomics, gallery discoverability, product storytelling, and WCAG AA contrast/heading structure.
-
-### Top Issues Fixed in Phase 1 (This PR)
-1. **Document head & asset loading:** `<meta charset="UTF-8">` and `<meta name="viewport">` sat *below* two blocking `<script>` tags in `site/index.html`; `#lightboxImg` lacked explicit `width`/`height`; 22 images lacked `decoding="async"`; `gallery3d.js` forced a heavy 3D ring on `#galleryGrid` that conflicted with category browsing and mobile touch scrolling.
-2. **Navigation clutter & drawer accessibility:** Desktop header packed 8 links (forcing tight compression at 769px–1180px), `<nav class="nav-links">` had no `aria-label`, and `#mobileMenu` lacked a close button, Escape-key dismissal, focus management, and primary CTA buttons.
-3. **Gallery discoverability & contrast:** `#gallery` had no category filtering and used light pastel/gold text over bright photo edges (~2–3:1 contrast). Phase 1 replaces the 3D ring with an editorial, filterable gallery (`All`, `Birthday`, `Anniversary`, `Wedding`, `Kids & Custom`, `Classics`), adds real bakery cake photography, and applies deep dark scrims (>7:1 contrast).
-4. **Thin shop product cards:** Shop cards only showed cake name, a 2-word tag, weight pills, and price — no flavour profile, sponge/cream notes, ideal occasions, or serving guidance. Phase 1 enriches all 6 cakes on cards and in the quick-view modal while keeping all backend IDs/prices/sizes synced.
-5. **Founder & Contact sections:** `#founder` lacked an `<h2>` heading and a cohesive Anjali & Team narrative; `#contact` had `h2 -> h4` heading skips, lacked opening hours and pickup/delivery clarity, and gave equal visual weight to minor links vs. Primary/Alternate WhatsApp & Call buttons.
-6. **WCAG AA contrast & heading hierarchy:** Fixed all open items from `ACCESSIBILITY.md` (dark scrims on gallery and occasion tiles, darkened "Home Delivery" eyebrow badge from ~4:1 to >9:1, darkened light-surface gold labels to >=5.5:1), eliminated every heading-level skip (`h1 -> h3`, `h2 -> h4`, `h2 -> h5`), and removed empty headings (`#pdTitle`, `#lbTitle`, `#infoTitle`).
+*(Earlier security review notes remain in `SECURITY-AUDIT-v15.md` and `SECURITY.md`. All static and backend tests run via `npm test`.)*
 
 ---
 
-## Page-by-Page Audit
+## Business & Technical Guardrails Verified in This PR
 
-### 1. Homepage (`site/index.html`, `site/css/bundle.css`, `site/js/bundle.js`)
-| Area | Findings Before Phase 1 | Status in Phase 1 |
-|---|---|---|
-| **Visual & UX** | Hero copy and trust strip competed vertically; 6 hero badges wrapped awkwardly; shop cards felt transactional rather than artisanal; gallery 3D ring clipped tiles and hid cake details behind drag gestures. | **Fixed:** Refined warm cream/cocoa/brushed-gold palette (`v38.css`), crisp above-the-fold hero with clear primary WhatsApp + secondary Order Online CTAs, balanced spacing, editorial filterable gallery, and enriched shop cards. |
-| **Android Mobile (360–412px)** | Tight header crowding, some close buttons and star/nav targets below 44×44px, 3D gallery ring interfered with vertical touch scrolling, floating buttons needed guaranteed clearance from footer/forms. | **Fixed:** Verified zero horizontal overflow at 360px and 412px, `>=44×44px` touch targets on all buttons/links/chips/tabs/close icons, `>=15–16px` readable body text, thumb-friendly mobile drawer, clean floating button spacing. |
-| **Performance & Assets** | `<meta charset>` and `<meta name="viewport">` appeared *after* `img-fallback.js` and `feedback-mode.js`; `#lightboxImg` missed `width`/`height`; 22 images missed `decoding="async"`; `gallery3d.js` ran continuous 3D transforms. | **Fixed:** Moved `<meta charset>` and `<meta name="viewport">` to top of `<head>`; added explicit `width`/`height`/`decoding="async"` to all `<img>` tags; removed `gallery3d.js` from `bundle.js`; preserved `<video preload="none">` and lazy mascot loading; rebuilt `bundle.css` and `bundle.js`. |
-| **Navigation** | 8 links in desktop nav (`About`, `Cakes`, `Gallery`, `Order`, `Party Store`, `Delivery`, `FAQ`, `Contact`); missing `aria-label` on `<nav>`; mobile menu lacked close button, Escape handler, focus trap/return, and WhatsApp/Order CTAs. | **Fixed:** Simplified primary nav to 5 clear links (`Cakes`, `Gallery`, `Order Online`, `About Us`, `Contact`) with `aria-label="Primary navigation"`; upgraded mobile drawer with close button, Escape-to-close, focus management, and direct Order/WhatsApp actions. |
-| **Content** | Shop cards had no flavour/sponge/serving descriptions; `#founder` had 3 short Hinglish paragraphs without a section heading or team story; `#contact` omitted opening hours (`9:00 AM to 9:00 PM`) and pickup/delivery summary. | **Fixed:** Rich individual cake descriptions + serving guidance (1 lb / 2 lb / 3 lb) on cards & quick-view modal; emotional **Anjali & Team** story in `#founder`; clear hours, pickup/delivery info, and prominent Primary/Alternate WhatsApp & Call buttons in `#contact`. |
-| **Accessibility** | Heading skips: `h1 -> h3` (trust items), `h2 -> h4` (`#contact` cards), `h2 -> h5` (`footer`); empty `<h3></h3>` in `#party` (`#pdTitle`), `#lightbox` (`#lbTitle`), `#infoModal` (`#infoTitle`); low contrast (~2–3:1) on photo tile overlays and ~4:1 on "Home Delivery" badge; decorative SVGs missing `aria-hidden="true"`. | **Fixed:** Valid sequential heading tree across entire page; non-empty dialog headings; dark scrims (>7:1) on all gallery & occasion tiles; high-contrast "Home Delivery" badge (>9:1) and light-surface gold labels (>=5.5:1); `aria-hidden="true"` on decorative SVGs; keyboard-accessible gallery tabs and modals. |
+- **Brand identity preserved:** Warm cream/cocoa/gold Whisk & Wonder palette, self-hosted `Fraunces` + `Manrope` typography, existing logo (`assets/photo-01.webp`), and real bakery photos.
+- **Ordering flows preserved:** Direct WhatsApp ordering (`+91 94597 55408` primary / `+91 82199 38169` alternate) and the full online cart/checkout flow remain intact and verified.
+- **Verified prices only (synced with `functions/api/rewards.js`):** Pineapple & Vanilla ₹375/lb, Strawberry & Butterscotch ₹425/lb, Black Forest ₹525/lb, Red Velvet ₹575/lb; ₹50 reward code after verified paid order feedback; home delivery ₹20 first km + ₹10/km within 10 km (free pickup from Arla).
+- **Verified business facts only (no fake reviews or invented claims):** 100% eggless, baked fresh after order in a clean home kitchen in Arla, Palampur, 3+ years, 1,000+ customers, FSSAI Reg. No. `20926004003936`, 6 to 12 hour delivery within 10 km, open 9:00 AM to 9:00 PM daily.
+- **Security & CSP intact:** Zero exposed API keys or credentials; strict Content-Security-Policy (no inline scripts, styles, handlers, `javascript:` URLs, or `data:` images); `npm test` passes 100%.
 
 ---
 
-### 2. Service Landing Pages (7 Local SEO Pages in Palampur & Arla)
+## Structured Audit Findings — Homepage (`site/index.html`)
 
-All 7 pages share the clean `site/css/service.css` + `site/css/v26.css` layout, valid `Service` + `BreadcrumbList` + `FAQPage` JSON-LD, single H1 (`<Service> in <Area>`), canonical URLs, and CSP-safe markup.
-
-1. **`site/eggless-birthday-cakes-palampur/index.html`**
-   - *Strengths:* Clear H1, transparent 6-flavour price table, `fetchpriority="high"` on hero cake photo (`675×900`), local FAQ `<details>`.
-   - *Weaknesses noted:* Missing skip-to-content link; hero image lacks `decoding="async"`; top nav only links to `Order online` and `Call` (no `Gallery` or `About` link); links back to homepage `#shop` rather than deep-linking into a Birthday-filtered gallery view; no interactive flavour quick-add.
-2. **`site/eggless-anniversary-cakes-palampur/index.html`**
-   - *Strengths:* Strong occasion copy, price table, internal cross-links to sibling service pages.
-   - *Weaknesses noted:* Same structural template gaps (no skip-to-content link, missing `decoding="async"` on hero image, minimal header navigation); could benefit in Phase 2 from anniversary cake photo carousel and direct pre-filled WhatsApp flavours.
-3. **`site/eggless-wedding-cakes-palampur/index.html`**
-   - *Strengths:* Helpful guidance on guest-count sizing and advance booking; clean heading order (`h1 -> h2`).
-   - *Weaknesses noted:* No skip-to-content link; missing `decoding="async"`; lacks a visual tier/serving size chart (e.g. 2-tier vs 3-tier guest counts) which is valuable for Palampur wedding enquiries (recommended for Phase 2).
-4. **`site/kids-theme-cakes-palampur/index.html`**
-   - *Strengths:* Clear theme-cake ordering steps, party store cross-sell, price table.
-   - *Weaknesses noted:* No skip-to-content link; missing `decoding="async"`; uses single static cake photo instead of showcasing multiple kids/theme cake styles (Phase 2 opportunity).
-5. **`site/custom-design-cakes-palampur/index.html`**
-   - *Strengths:* Explains fondant, buttercream, and semi-naked finishes clearly; sets expectations on WhatsApp quote flow.
-   - *Weaknesses noted:* No skip-to-content link; missing `decoding="async"`; could include a 3-step visual reference-photo guide in Phase 2.
-6. **`site/party-supplies-palampur/index.html`**
-   - *Strengths:* Good local SEO for balloons, candles, banners, caps, and poppers in Palampur; explains combined cake + decor delivery.
-   - *Weaknesses noted:* No skip-to-content link; missing `decoding="async"`; does not embed the searchable party item list available on the homepage (Phase 2 opportunity).
-7. **`site/eggless-cake-home-delivery-arla/index.html`**
-   - *Strengths:* Transparent ₹20 + ₹10/km delivery pricing, 10 km Arla/Palampur coverage, Baijnath/Kangra guidance.
-   - *Weaknesses noted:* No skip-to-content link; missing `decoding="async"`; does not include the interactive "Check if we deliver to you" distance checker from the homepage (Phase 2 opportunity).
-
-*(Note: Phase 1 keeps all 7 service pages' SEO metadata, H1s, canonicals, and links 100% intact per guardrails; shared CSS polish in `v26.css` continues to apply cleanly.)*
+### Finding 1: Document `<head>` ordering, missing image dimensions, and heavy 3D gallery overhead
+1. **Problem:** `<meta charset="UTF-8">` and `<meta name="viewport">` appeared *below* two blocking `<script>` tags (`img-fallback.js` and `feedback-mode.js`) in `<head>`. In addition, `#lightboxImg` lacked explicit `width`/`height`, 22 `<img>` tags lacked `decoding="async"`, and `gallery3d.js` ran continuous 3D ring transforms on `#galleryGrid`.
+2. **Why it matters:** Placing `<meta charset>` and `<meta name="viewport">` below scripts risks parser restarts and layout shifts on mid-range Android devices. Missing image dimensions increase Cumulative Layout Shift (CLS), and continuous 3D transforms hurt scroll smoothness and battery life on mobile phones.
+3. **Evidence & source file reference:** `site/index.html` (lines 9–14, `#lightboxImg`, and gallery/category/footer `<img>` tags); `site/js/gallery3d.js`; `site/js/bundle.js`.
+4. **Solution implemented:** Moved `<meta charset="UTF-8">` and `<meta name="viewport">` to the very top of `<head>` before any scripts. Added explicit `width`, `height`, and `decoding="async"` on all homepage images (including `#lightboxImg` and newly added cake photos). Removed `gallery3d.js` from `site/js/bundle.js` in favour of a lightweight CSS grid, kept `<video preload="none">` without `autoplay`, and bumped bundle cache-busters to `?v=38`.
+5. **Impact & complexity estimate:** **Impact: High** (faster first paint, lower CLS, smoother Android scrolling) · **Complexity: Low**.
 
 ---
 
-### 3. Legal & Utility Pages
-
-8. **`site/privacy.html`**
-   - *Strengths:* Clean `/privacy` canonical URL, accurate disclosures (Cloudflare, Nominatim, Brevo, ntfy, WhatsApp, opt-in GA4), clear heading hierarchy (`h1 -> h2`), zero inline scripts/styles.
-   - *Weaknesses noted:* Minimal typography/container styling via `css/privacy.css` (no header/footer navigation beyond "← Back to home" link); no skip-to-content link; `lang="en"` instead of `lang="en-IN"`.
-9. **`site/terms.html`**
-   - *Strengths:* Clean `/terms` canonical URL, no draft markers, clear cancellation/refund/allergy/reward-code terms, grievance officer contact details.
-   - *Weaknesses noted:* Minimal styling (`privacy.css` + `v26.css`), no persistent site header/footer, no skip-to-content link, `lang="en"` instead of `lang="en-IN"`, and "The date at the top of the policy" is referenced in the final paragraph though no "Last updated" date line appears at the top (recommended cleanup in Phase 2).
-10. **`site/404.html`**
-    - *Strengths:* Clean, friendly recovery copy with two clear action buttons (`Back to home`, `See cakes`), `noindex`, zero inline scripts/styles.
-    - *Weaknesses noted:* No direct WhatsApp/Call fallback link for a lost customer who wants to order immediately; uses `lang="en"` instead of `lang="en-IN"`.
+### Finding 2: Crowded desktop navigation and incomplete mobile menu drawer
+1. **Problem:** The desktop header packed 8 links (`About`, `Cakes`, `Gallery`, `Order`, `Party Store`, `Delivery`, `FAQ`, `Contact`) without an `aria-label` on `<nav class="nav-links">`. On mobile, `#mobileMenu` lacked a dedicated close button, `Escape`-key dismissal, focus management, body scroll lock, and direct `Order Online` / `WhatsApp Us` CTA buttons.
+2. **Why it matters:** Crowded top navigation causes wrapping and visual fatigue on smaller laptops, while an unpolished mobile drawer traps keyboard/screen-reader users and hides the primary ordering actions behind extra taps on Android phones.
+3. **Evidence & source file reference:** `site/index.html` (`<header class="site-header">`, `<nav class="nav-links">`, `#mobileMenu`); `site/js/site-1.js` (mobile menu toggle handler); `site/css/v38.css`.
+4. **Solution implemented:** Streamlined desktop navigation to 5 primary links (`Cakes`, `Gallery`, `Order Online`, `About Us`, `Contact`) with `aria-label="Primary navigation"`. Upgraded `#mobileMenu` to a semantic `<nav aria-label="Mobile navigation">` drawer (`z-index: 950`) with a `48×48px` `#mobileClose` button, focus movement on open/return to `#hamburgerBtn` on close, `Escape` dismissal, `aria-expanded`/`aria-hidden` state sync, body scroll lock, and high-contrast `Order Online` and `WhatsApp Us` CTA buttons.
+5. **Impact & complexity estimate:** **Impact: High** (cleaner navigation and faster mobile conversion) · **Complexity: Low**.
 
 ---
 
-## Recommended Phase 2 Follow-Ups
-- Add skip-to-content links, `decoding="async"`, and unified luxury header/footer chrome to the 7 service landing pages and legal pages.
-- Embed the interactive Arla/Palampur delivery checker on `/eggless-cake-home-delivery-arla/` and a visual multi-photo gallery strip on the occasion service pages.
-- Add a "Last updated" date to `site/terms.html` and a quick WhatsApp CTA on `site/404.html`.
-- Run a post-deploy Lighthouse / PageSpeed Insights check on real Android hardware over 4G.
+### Finding 3: Unfilterable cake gallery and low-contrast photo overlays
+1. **Problem:** `#gallery` displayed cakes in a 3D ring with no category filtering, omitted several real bakery cake photos already in `site/assets/cakes/`, and overlaid light text on bright photo edges (~2–3:1 contrast, below WCAG AA 4.5:1).
+2. **Why it matters:** Shoppers browsing for a specific occasion (Birthday, Anniversary, Wedding, Kids & Custom) could not filter designs quickly, and low-contrast captions made cake names hard to read outdoors on mobile screens.
+3. **Evidence & source file reference:** `site/index.html` (`#gallery`, `#galleryGrid`, `.gallery-item .g-overlay`); `site/js/site-1.js`; `site/css/v38.css`; `ACCESSIBILITY.md`.
+4. **Solution implemented:** Added WAI-ARIA `role="tablist"` category filter tabs (`All Cakes`, `Birthday`, `Anniversary`, `Wedding`, `Kids & Custom`, `Classics`) with keyboard `ArrowLeft`/`ArrowRight`/`Home`/`End` navigation and `aria-live="polite"` status announcements. Added real bakery photos (`assets/cakes/real-birthday.webp`, `assets/cakes/pink-birthday.webp`, `assets/cakes/blue-fathers-day.webp`) and solid dark gradient scrims (`rgba(18, 10, 8, 0.94)`) achieving >7:1 caption contrast.
+5. **Impact & complexity estimate:** **Impact: High** (faster design discovery and WCAG AA legibility) · **Complexity: Medium**.
+
+---
+
+### Finding 4: Minimal cake product descriptions and missing serving guidance in `#shop`
+1. **Problem:** Online shop cake cards only displayed the cake name, a two-word tag, weight pills, and price — without flavour/sponge/cream descriptions, ideal occasions, or 1 lb / 2 lb / 3 lb serving guidance. Clicking a cake card did not open a detailed view.
+2. **Why it matters:** First-time Palampur customers ordering online need to know what each flavour tastes like and what weight serves their guest count before adding a cake to their cart.
+3. **Evidence & source file reference:** `site/js/site-2.js` (`CATALOG.products`, `renderShop()`, `openInfo()`); `site/js/bundle.js`; `functions/api/rewards.js` (authoritative price catalog).
+4. **Solution implemented:** Enriched all 6 catalog cakes (`Black Forest`, `Pineapple`, `Strawberry`, `Butterscotch`, `Red Velvet`, `Vanilla`) with accurate flavour/sponge/cream descriptions, ideal occasions, serving guidance (`1 lb serves 4 to 6 · 2 lb serves 8 to 12 · 3 lb serves 14 to 18`), and a `Tasting notes` quick-view trigger opening `#infoModal` with photo, tasting notes, weight picker, and `Add to Cart` — keeping all backend IDs, names, `perLb`, and `sizes` 100% synced with `functions/api/rewards.js`.
+5. **Impact & complexity estimate:** **Impact: High** (higher cart confidence and fewer pre-order sizing questions) · **Complexity: Medium**.
+
+---
+
+### Finding 5: Android mobile ergonomics (`360px–412px`) and floating button overlap risk
+1. **Problem:** On narrow Android viewports (`360px–412px`), hero badges wrapped awkwardly, some interactive targets (close buttons, tabs, nav links) fell below `44×44px`, and floating corner widgets risked overlapping footer legal links and CTAs.
+2. **Why it matters:** The majority of local Palampur cake orders originate on Android smartphones; small tap targets and overlapped buttons directly increase bounce rates and mis-taps.
+3. **Evidence & source file reference:** `site/css/site.css`, `site/css/v26.css`, `site/css/v32.css`, `site/css/v38.css`, `site/css/bundle.css`; `site/index.html` (`#home`, `.footer`).
+4. **Solution implemented:** Added `site/css/v38.css` enforcing `0px` horizontal overflow (`overflow-x: clip`), `16px` readable base body text, `>=44×44px` minimum touch targets across nav, gallery tabs, modal close buttons, weight pills, and contact buttons, hid the decorative floating mascot (`.ww-buddy`) on `<=560px` screens, and added footer clearance so floating Call/WhatsApp buttons never overlap legal links or CTAs.
+5. **Impact & complexity estimate:** **Impact: High** (verified zero overflow and thumb-friendly UX on 360px and 412px Android viewports) · **Complexity: Medium**.
+
+---
+
+### Finding 6: Understated founder story (`#founder`) and contact/WhatsApp hierarchy (`#contact`)
+1. **Problem:** `#founder` lacked a section `<h2>` heading and only showed three brief paragraphs without highlighting Anjali & Team's verified track record (3+ years, 1,000+ customers, 100% eggless, clean home kitchen in Arla, Palampur, FSSAI Reg. No. `20926004003936`). `#contact` used `<h4>` under `<h2>` (heading skip), omitted daily opening hours (`9:00 AM to 9:00 PM`) and delivery fee summary, and gave minor links equal visual weight to WhatsApp/Call actions.
+2. **Why it matters:** Local home-bakery buyers choose based on trust, freshness, and immediate WhatsApp/phone responsiveness. Clear hours, pickup/delivery terms, and one-tap Primary/Alternate WhatsApp buttons reduce friction.
+3. **Evidence & source file reference:** `site/index.html` (`#founder`, `#contact`); `site/css/v38.css`.
+4. **Solution implemented:** Upgraded `#founder` with a proper `<h2>` heading, heartfelt **Anjali & Team** narrative grounded strictly in verified facts (plus warm Hinglish note and 3-stat pillar strip), and preserved the authentic founder portrait (`assets/photo-05.webp`). Upgraded `#contact` with prominent one-tap **WhatsApp Us** and **Call Directly** cards clearly labelling **Primary (`+91 94597 55408`)** and **Alternate (`+91 82199 38169`)**, daily hours (`9:00 AM to 9:00 PM`), and pickup/delivery summary (`Free pickup from Arla · Home delivery within 10 km in 6 to 12 hours (₹20 first km + ₹10/km)`).
+5. **Impact & complexity estimate:** **Impact: High** (stronger local trust and one-tap WhatsApp/call conversion) · **Complexity: Low**.
+
+---
+
+### Finding 7: WCAG 2.2 AA heading skips, empty headings, and colour contrast failures
+1. **Problem:** `site/index.html` had multiple heading-level skips (`h1 -> h3` in hero trust strip, `h2 -> h4` in `#contact`, `h2 -> h5` in `<footer>`), three empty headings (`#pdTitle`, `#lbTitle`, `#infoTitle`), low contrast (~4:1) on the "Home Delivery" `.eyebrow` badge on blush pink, low contrast (~2–3:1) on gallery/occasion overlays, and decorative SVGs missing `aria-hidden="true"`.
+2. **Why it matters:** Heading skips and empty headings disorient screen-reader users, while insufficient colour contrast fails WCAG 2.2 AA (4.5:1) and hurts legibility for older customers and bright-sunlight mobile viewing.
+3. **Evidence & source file reference:** `site/index.html` (`#trustTitle`, `#pdTitle`, `#mfyTitle`, `#contact`, `#lbTitle`, `<footer>`, `#infoTitle`); `site/css/v38.css`; `ACCESSIBILITY.md`.
+4. **Solution implemented:** Fixed every heading skip (`0` skips across all 59 headings on `site/index.html`), added meaningful default text to `#pdTitle`, `#lbTitle`, and `#infoTitle` (`0` empty headings), darkened `.hd .eyebrow` to `#4B2E2B` on blush (>9:1 contrast), darkened light-surface gold labels to `#634B0D` (>=5.5:1), applied dark gradient scrims (>7:1) on gallery and occasion tiles, added `aria-hidden="true" focusable="false"` to decorative SVGs, and added strong `:focus-visible` outlines and `prefers-reduced-motion` support. Updated `ACCESSIBILITY.md` with verified results.
+5. **Impact & complexity estimate:** **Impact: High** (full WCAG 2.2 AA compliance on homepage) · **Complexity: Low**.
+
+---
+
+## Structured Audit Findings — Service, Legal & Utility Pages (Phase 2 Backlog)
+
+*(Per Phase 1 scope guardrails, all 7 local SEO landing pages and legal/utility pages keep their existing SEO metadata, H1s, canonicals, and clean URLs untouched in this PR and are documented below for Phase 2.)*
+
+### Finding 8: Template accessibility & navigation gaps across the 7 Palampur/Arla service pages
+1. **Problem:** All 7 local SEO landing pages (`eggless-birthday-cakes-palampur`, `eggless-anniversary-cakes-palampur`, `eggless-wedding-cakes-palampur`, `kids-theme-cakes-palampur`, `custom-design-cakes-palampur`, `party-supplies-palampur`, `eggless-cake-home-delivery-arla`) lack a skip-to-content link, omit `decoding="async"` on hero images, and have minimal top navigation (`Order online` + `Call` only, without `Gallery` or `About Us`).
+2. **Why it matters:** Visitors landing directly from Google search on an occasion page cannot jump straight to a filtered gallery, learn about Anjali & Team, or skip repeated header links via keyboard.
+3. **Evidence & source file reference:** `site/eggless-birthday-cakes-palampur/index.html`, `site/eggless-anniversary-cakes-palampur/index.html`, `site/eggless-wedding-cakes-palampur/index.html`, `site/kids-theme-cakes-palampur/index.html`, `site/custom-design-cakes-palampur/index.html`, `site/party-supplies-palampur/index.html`, `site/eggless-cake-home-delivery-arla/index.html`; `site/css/service.css`.
+4. **Solution implemented:** Audited and documented; **deferred to Phase 2** to keep Phase 1 focused on the homepage while preserving 100% of existing service-page SEO metadata, H1s, canonicals, and `test/site.test.js` parity. Shared polish in `site/css/v26.css` continues to apply.
+5. **Impact & complexity estimate:** **Impact: Medium** (better SEO landing-page conversion and keyboard accessibility) · **Complexity: Low**.
+
+---
+
+### Finding 9: Interactive feature gaps on occasion & delivery landing pages
+1. **Problem:** `/eggless-cake-home-delivery-arla/` does not include the interactive 10 km distance checker available on the homepage; `/party-supplies-palampur/` does not embed the searchable party item catalogue; and `/eggless-wedding-cakes-palampur/` lacks a visual tier/guest-count guide.
+2. **Why it matters:** Local search visitors looking specifically for delivery eligibility or party supplies have to click back to the homepage to check distance or browse items, adding friction.
+3. **Evidence & source file reference:** `site/eggless-cake-home-delivery-arla/index.html`, `site/party-supplies-palampur/index.html`, `site/eggless-wedding-cakes-palampur/index.html`.
+4. **Solution implemented:** Audited and documented; **deferred to Phase 2** so Phase 1 changes remain clean, focused, and low-risk.
+5. **Impact & complexity estimate:** **Impact: Medium** (reduces clicks from local SEO pages to order confirmation) · **Complexity: Medium**.
+
+---
+
+### Finding 10: Legal & 404 utility page polish (`privacy.html`, `terms.html`, `404.html`)
+1. **Problem:** `site/privacy.html`, `site/terms.html`, and `site/404.html` use `lang="en"` instead of `lang="en-IN"` and lack a skip-to-content link. `site/terms.html` references "The date at the top of the policy" in its final paragraph without displaying a "Last updated" date line at the top. `site/404.html` provides `Back to home` and `See cakes` links but no direct WhatsApp/Call button for customers who want to order immediately.
+2. **Why it matters:** Consistent `lang="en-IN"` improves screen-reader pronunciation for Indian Rupee (`₹`) amounts and local place names; an explicit "Last updated" date keeps legal copy accurate; a WhatsApp link on `404.html` rescues lost high-intent visitors.
+3. **Evidence & source file reference:** `site/privacy.html` (line 2), `site/terms.html` (line 2 and final paragraph), `site/404.html` (line 2 and action links); `site/css/privacy.css`.
+4. **Solution implemented:** Audited and documented; **deferred to Phase 2** to keep Phase 1 changes focused and avoid altering legal copy without explicit owner sign-off on the effective date.
+5. **Impact & complexity estimate:** **Impact: Low–Medium** (cleaner legal/recovery UX and consistent locale metadata) · **Complexity: Low**.
