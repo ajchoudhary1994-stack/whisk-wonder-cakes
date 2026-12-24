@@ -1,37 +1,68 @@
-# SEO checklist: status on the live files
+# Technical SEO Audit & Checklist (`whiskandwondercakes.in`)
 
-| Item | Status | Where |
+Last audited: **2026-12-24** (Phase 2 — Google SEO & Local Visibility for Palampur).
+
+---
+
+## 1. Site-Wide Infrastructure & Crawlability
+
+| Item | Status | Location / Notes |
 |---|---|---|
-| Google Search Console | Verified by file | site/googlef8fb1ab152258e14.html (content matches the required format) |
-| sitemap.xml | Present, lists home and privacy, dated 2026-11-12 | site/sitemap.xml, referenced in robots.txt |
-| llms.txt | Present, updated (bundle wording removed to match the new site) | site/llms.txt |
-| Open Graph tags | Present on the home page (title, description, image 1200x630, locale, url) and privacy page | site/index.html, site/privacy.html |
-| Bing Webmaster Tools | Verified by meta tag msvalidate.01 | site/index.html |
+| **Google Search Console** | Verified by HTML file | `site/googlef8fb1ab152258e14.html` |
+| **Bing Webmaster Tools** | Verified by meta tag | `msvalidate.01` in `site/index.html` |
+| **`robots.txt`** | Pass (`Allow: /` + Sitemap URL) | `site/robots.txt` → `https://www.whiskandwondercakes.in/sitemap.xml` |
+| **`sitemap.xml`** | Pass (10 indexable URLs, `lastmod: 2026-12-24`) | `site/sitemap.xml` — Home, 7 service pages, `/privacy`, `/terms` (clean URLs, no `.html`) |
+| **Clean legal URLs** | Pass | `/privacy` and `/terms` used consistently across HTML, canonicals, sitemap, `llms.txt`, and `js/consent.js` |
+| **Open Graph & Twitter Cards** | Pass | `og:image` points to verified `1200x630` `site/og-image.jpg` across home, service, and legal pages |
+| **Geo meta tags** | Pass | `geo.region="IN-HP"`, `geo.placename="Palampur"`, `geo.position="32.083754;76.498323"` on home & all 7 service pages |
+| **`llms.txt`** | Pass | `site/llms.txt` updated with all 7 service pages, pricing, `/privacy`, and `/terms` |
+| **CSP & Performance Hygiene** | Pass | Strict CSP (`site/_headers`), zero inline scripts/styles/handlers, self-hosted fonts, WebP images, lazy loading below the fold |
 
-Also present: canonical URL on both pages, robots meta index,follow, Bakery structured data (JSON-LD), robots.txt allowing all pages.
+---
 
-Not checked from here (needs internet): that Google Search Console and Bing show the sitemap as "Success"
-after deploy. Re-submit sitemap.xml in both tools once the site is live with the new files.
+## 2. Page-by-Page Technical SEO Audit (All 11 Pages)
 
-## Update 2026-11-16 (Palampur local SEO pass)
+| Page | `<title>` (Chars) | Meta Description (Chars) | Canonical | Robots | Headings | Images (`alt` / dims / lazy) | JSON-LD Schemas | In Sitemap |
+|---|---|---|---|---|---|---|---|---|
+| `site/index.html` | `Eggless Cakes in Palampur \| Whisk & Wonder Cakes` (48) | 156 chars — targets *eggless cakes in Palampur and Arla*, ₹375/lb, 6–12 hr delivery | `https://www.whiskandwondercakes.in/` | `index, follow, max-image-preview:large` | 1 `H1`, 13 `H2` | 23 imgs (all have `alt`; 18 `loading="lazy"`; 22 static imgs have `width`/`height`, 1 dynamic `#lightboxImg` placeholder) | `Bakery` (NAP, geo, 10 km `GeoCircle`, `sameAs` IG + Google Maps, hours, 6-flavour `OfferCatalog`), `FAQPage` (14 Q&As matching `.faq-q`) | Yes (`1.0`) |
+| `site/eggless-birthday-cakes-palampur/index.html` | `Eggless Birthday Cakes in Palampur \| Whisk & Wonder Cakes` (57) | 139 chars — targets *eggless birthday cakes in Palampur and Arla*, ₹375/lb, 6–12 hr delivery | `.../eggless-birthday-cakes-palampur/` | `index, follow, max-image-preview:large` | 1 `H1`, 8 `H2` | 4 imgs (hero `fetchpriority="high"`, 3 gallery imgs `loading="lazy"`, 100% `alt` + `width`/`height`) | `Service` (+ 10 km `GeoCircle` + 6-flavour `OfferCatalog` → `#bakery`), `BreadcrumbList`, `FAQPage` (5 Q&As matching `<details>`) | Yes (`0.9`) |
+| `site/eggless-anniversary-cakes-palampur/index.html` | `Eggless Anniversary Cakes in Palampur \| Whisk & Wonder Cakes` (60) | 150 chars — targets *eggless anniversary cakes in Palampur and Arla*, Red Velvet, Black Forest, 6–12 hr delivery | `.../eggless-anniversary-cakes-palampur/` | `index, follow, max-image-preview:large` | 1 `H1`, 8 `H2` | 4 imgs (hero `fetchpriority="high"`, 3 gallery imgs `loading="lazy"`, 100% `alt` + `width`/`height`) | `Service` (+ 10 km `GeoCircle` + 6-flavour `OfferCatalog` → `#bakery`), `BreadcrumbList`, `FAQPage` (5 Q&As matching `<details>`) | Yes (`0.9`) |
+| `site/eggless-wedding-cakes-palampur/index.html` | `Eggless Wedding Cakes in Palampur \| Whisk & Wonder Cakes` (56) | 151 chars — eggless wedding cakes in Palampur, buttercream/fondant | `.../eggless-wedding-cakes-palampur/` | `index, follow, max-image-preview:large` | 1 `H1`, 7 `H2` | 1 hero img (`fetchpriority="high"`, `alt` + `width`/`height`) | `Service` (+ 10 km `GeoCircle` → `#bakery`), `BreadcrumbList`, `FAQPage` (3 Q&As) | Yes (`0.8`) |
+| `site/kids-theme-cakes-palampur/index.html` | `Kids Theme Cakes in Palampur \| Whisk & Wonder Cakes` (51) | 138 chars — eggless kids theme cakes in Palampur and Arla + party items | `.../kids-theme-cakes-palampur/` | `index, follow, max-image-preview:large` | 1 `H1`, 7 `H2` | 1 hero img (`fetchpriority="high"`, `alt` + `width`/`height`) | `Service` (+ 10 km `GeoCircle` → `#bakery`), `BreadcrumbList`, `FAQPage` (3 Q&As) | Yes (`0.8`) |
+| `site/custom-design-cakes-palampur/index.html` | `Custom Design Cakes in Palampur \| Whisk & Wonder Cakes` (54) | 152 chars — custom design eggless cakes in Palampur, fondant/buttercream | `.../custom-design-cakes-palampur/` | `index, follow, max-image-preview:large` | 1 `H1`, 7 `H2` | 1 hero img (`fetchpriority="high"`, `alt` + `width`/`height`) | `Service` (+ 10 km `GeoCircle` → `#bakery`), `BreadcrumbList`, `FAQPage` (3 Q&As) | Yes (`0.8`) |
+| `site/eggless-cake-home-delivery-arla/index.html` | `Eggless Cake Home Delivery in Arla \| Whisk & Wonder Cakes` (57) | 151 chars — 10 km delivery from Arla/Palampur, ₹20 + ₹10/km, 6–12 hrs | `.../eggless-cake-home-delivery-arla/` | `index, follow, max-image-preview:large` | 1 `H1`, 8 `H2` | 1 hero img (`fetchpriority="high"`, `alt` + `width`/`height`) | `Service` (+ 10 km `GeoCircle` → `#bakery`), `BreadcrumbList`, `FAQPage` (3 Q&As) | Yes (`0.8`) |
+| `site/party-supplies-palampur/index.html` | `Party Supplies and Balloons in Palampur \| Whisk & Wonder Cakes` (62) | 140 chars — party store in Palampur and Arla, balloons/candles/banners | `.../party-supplies-palampur/` | `index, follow, max-image-preview:large` | 1 `H1`, 7 `H2` | 1 hero img (`fetchpriority="high"`, `alt` + `width`/`height`) | `Service` (+ 10 km `GeoCircle` → `#bakery`), `BreadcrumbList`, `FAQPage` (4 Q&As) | Yes (`0.8`) |
+| `site/privacy.html` | `Privacy & Refund Policy \| Whisk & Wonder Cakes` (46) | 146 chars — privacy, analytics, cancellation & refund policy in Arla, Palampur | `https://www.whiskandwondercakes.in/privacy` | `index, follow` | 1 `H1`, 9 `H2` | 0 imgs | None needed (legal page) | Yes (`0.3`) |
+| `site/terms.html` | `Terms & Conditions \| Whisk & Wonder Cakes` (41) | 112 chars — ordering terms, prices, payment, delivery, cancellation & rewards | `https://www.whiskandwondercakes.in/terms` | `index, follow` | 1 `H1`, 10 `H2` | 0 imgs | None needed (legal page) | Yes (`0.3`) |
+| `site/404.html` | `Page not found \| Whisk & Wonder Cakes` (37) | 114 chars — friendly fallback guiding visitors back to eggless cakes | None (correct for 404) | `noindex, follow` | 1 `H1`, 0 `H2` | 0 imgs | None needed (404 page) | No (excluded) |
 
-- Title, meta description, Open Graph and Twitter tags now say "Palampur". Page language is en-IN.
-- Added robots meta (index, follow, max-image-preview:large) to index.html. It was missing before, although this file said it was present.
-- Bakery JSON-LD now has full address (Palampur, Himachal Pradesh, IN), geo coordinates, 10 km service area, UPI/INR and the six cake prices. postalCode 176102 added. Opening hours 09:00-21:00 added to the schema for all 7 days (change dayOfWeek if any day is off). Orders are still accepted online at any time; the FAQ explains this.
-- Cake prices are now also written as plain text in the shop section. Before, they only appeared after JavaScript built the cards.
-- Headings and image alt text for cakes and delivery now include "eggless" and "Palampur". Three FAQ answers added (Palampur eggless cakes, delivery area, prices).
-- Removed the useless keywords meta and the unused unsplash preconnect.
-- terms.html is set to noindex and removed from sitemap.xml because it still shows "[To confirm]" placeholders. Fill them in, then switch it back to "index, follow" and add it back to the sitemap.
+---
 
-## Update 2026-11-16 (Wonder the cake buddy)
+## 3. Summary of Phase 2 Technical SEO Fixes (2026-12-24)
 
-- New: site/js/buddy.js, site/js/avatar-web.js, site/css/buddy.css, site/data/wonder.avatar.json. Loaded at the end of index.html. Wonder reacts to cart, delivery check, checkout fields, payment choice, reward code, order done and feedback.
-- Built from the MIT-licensed @bible-strong/avatar-web package. Offline build used a small shim in place of ajv, so the character file is not schema-checked at runtime. The file is the repo's own Strobi export, recoloured pink and brown.
-- Runs after the page has loaded, so it does not slow the first paint. Respects reduced-motion. Visitors can hide it with the x button.
+1. **Title & Meta Description Optimization**:
+   - Refined `site/index.html` `<title>`, `og:title`, and `twitter:title` to lead directly with `Eggless Cakes in Palampur | Whisk & Wonder Cakes` (48 chars), and updated meta description to highlight 100% eggless baking, ₹375/lb starting price, 10 km delivery in 6–12 hrs, and birthday/anniversary occasions.
+   - Added missing `<meta name="description">` to `site/privacy.html` (146 chars) and `site/404.html` (114 chars).
+   - Verified all 7 service pages stay `<= 62` chars for `<title>`, match `H1 + " | Whisk & Wonder Cakes"`, and have meta descriptions within `70–160` chars.
+2. **Indexing & Sitemap**:
+   - Enabled indexing on `site/terms.html` (`index, follow`) now that all `[To confirm]` placeholders are resolved, and added `https://www.whiskandwondercakes.in/terms` to `site/sitemap.xml` and `site/llms.txt`.
+   - Updated `site/404.html` robots directive to `noindex, follow` so crawlers still follow recovery links back to `/` and `/#cakes`.
+   - Refreshed all `sitemap.xml` `<lastmod>` dates to `2026-12-24` and elevated priority of Birthday and Anniversary landing pages to `0.9`.
+3. **Structured Data (JSON-LD)**:
+   - Added Google Maps URL (`https://maps.app.goo.gl/9oWqRXAPEYTbpKos5`) to `Bakery.sameAs` on `site/index.html` alongside Instagram.
+   - Added 10 km `GeoCircle` to `Service.areaServed` across all 7 service pages.
+   - Added 6-flavour `hasOfferCatalog` (`Offer` + `Product` in INR `₹375`–`₹575`, linking `seller.@id` to `#bakery`) to both the Birthday and Anniversary landing pages.
+   - Expanded `FAQPage` JSON-LD on Birthday (5 Q&As) and Anniversary (5 Q&As) to match all visible `<details>` items 1-to-1.
+4. **Landing Page & Internal Linking Upgrades**:
+   - Upgraded `/eggless-birthday-cakes-palampur/` and `/eggless-anniversary-cakes-palampur/` with local value-prop highlights, 3-card lazy-loaded cake galleries (exact `width`/`height`/`alt`), Palampur & Arla neighbourhood coverage chips, expanded pricing/customisation copy, contextual cross-links, and direct `#shop` + WhatsApp CTAs.
+   - Tightened all 5 sibling service pages with `geo.*` tags, complete Twitter/OG tags, contextual cross-links, and consistent postal code (`176102`) in footers.
 
-## Update 2026-11-16 (Wonder v2: floating and tricks)
+---
 
-- Wonder now floats around the screen, rolls, jumps, squats, does push-ups, twists his tongue, and drools water when cakes come into view or are hovered.
-- Comments are built from parts and checked against the last 90 lines, so they change every time. They are different for every section (home, cakes, gallery, party, delivery, FAQ and so on) and for every order step.
-- Tap Wonder for a random trick. During checkout he docks in a corner and stays quiet so the form is never covered. Reduced-motion users get comments only.
-- Console test: WonderBuddy.run('tongue'), run('drool'), run('pushup'), run('roll'), run('squat'), run('jump').
+## 4. Post-Deploy Manual Verification Checklist (Requires Live Internet)
+
+- [ ] Re-submit `https://www.whiskandwondercakes.in/sitemap.xml` in **Google Search Console** and **Bing Webmaster Tools**; confirm 10 discovered URLs with `Success` status.
+- [ ] Run **URL Inspection → Request Indexing** in GSC for `/`, `/eggless-birthday-cakes-palampur/`, `/eggless-anniversary-cakes-palampur/`, and `/terms`.
+- [ ] Validate live URLs in **Google Rich Results Test** (`Bakery`, `Service`, `BreadcrumbList`, `FAQPage`) and **Schema Markup Validator**.
+- [ ] Confirm Cloudflare serves `/privacy` and `/terms` with `200 OK` (and `308` redirects from `.html` variants).
+- [ ] See `LOCAL-SEO-PALAMPUR.md` for ongoing Google Business Profile, citation, and review velocity execution.
