@@ -14,7 +14,10 @@ Maintain **100% identical NAP** (Name, Address, Phone) across the website, Googl
 - **Primary Phone / WhatsApp:** `+91 94597 55408` (Secondary: `+91 82199 38169`)
 - **Website:** `https://www.whiskandwondercakes.in/`
 - **Email:** `whiskandwondercakesofficial@gmail.com`
-- **Hours:** Daily `09:00 – 21:00` (online ordering 24/7; baking starts at 9:00 AM)
+- **Hours:** Daily `9:00 AM – 9:00 PM` (online ordering 24/7; orders placed after hours start baking at 9:00 AM)
+- **FSSAI Registration:** `Reg. No. 20926004003936`
+- **Verified Track Record:** `3+ years` baking 100% eggless cakes for `1,000+ customers` in Palampur & Arla
+- **Delivery:** `6 to 12 hours` within `10 km` of Arla (`₹20` first km + `₹10/km`; free pickup from Arla)
 - **Google Maps / Review Link:** `https://maps.app.goo.gl/9oWqRXAPEYTbpKos5` / `https://g.page/r/CZ0mtWwT_jKaEBM/review`
 - **Instagram:** `https://www.instagram.com/whiskandwondercakesofficial`
 
@@ -47,8 +50,8 @@ Maintain **100% identical NAP** (Name, Address, Phone) across the website, Googl
    - Add all 6 core eggless cakes with exact INR prices (`₹375` Pineapple, `₹375` Vanilla, `₹425` Strawberry, `₹425` Butterscotch, `₹525` Black Forest, `₹575` Red Velvet) linking directly to `https://www.whiskandwondercakes.in/#shop`.
    - Add category products for **Eggless Birthday Cakes** (→ `/eggless-birthday-cakes-palampur/`) and **Eggless Anniversary Cakes** (→ `/eggless-anniversary-cakes-palampur/`).
 4. **Attributes & Description:**
-   - Highlight: *100% Eggless*, *Baked Fresh After Order*, *Women-owned*, *Delivery*, *In-store pickup*, *UPI accepted*.
-   - Keep the 750-character GBP description natural, mentioning **100% eggless cakes in Palampur & Arla**, 6–12 hour delivery within 10 km, birthday/anniversary/wedding cakes, and party supplies.
+   - Highlight verified facts only: *100% Eggless*, *Baked Fresh After Order*, *FSSAI Registered (Reg. No. 20926004003936)*, *3+ years / 1,000+ customers*, *Delivery (6–12 hrs within 10 km; ₹20 first km + ₹10/km)*, *In-store pickup*, *UPI accepted*.
+   - Keep the 750-character GBP description natural, mentioning **100% eggless cakes in Palampur & Arla**, 6–12 hour delivery within 10 km, ₹375–₹575/lb pricing across the 6 real flavours, birthday/anniversary/wedding cakes, and party supplies.
 5. **Weekly Google Posts & Photos:**
    - Upload 2–3 real, crisp cake photos per week (with natural lighting, no heavy text overlays) tagged to occasions (birthday, anniversary, Himachal festivals like Diwali, Lohri, Baisakhi, Holi).
    - Post 1 weekly GBP Update (e.g., weekend custom order slots, seasonal flavour spotlight, party bundle reminder) linking to the relevant Palampur landing page.
