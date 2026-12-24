@@ -52,11 +52,32 @@ for (const page of pages) {
 }
 
 // 6b. Link previews: og:image points at a real 1200x630 file on the site
+function jpegSize(filePath) {
+  const buf = fs.readFileSync(filePath);
+  assert.ok(buf.length > 4 && buf[0] === 0xff && buf[1] === 0xd8, filePath + " is not a valid JPEG");
+  let i = 2;
+  while (i < buf.length) {
+    if (buf[i] !== 0xff) break;
+    while (i < buf.length && buf[i] === 0xff) i++;
+    if (i >= buf.length) break;
+    const marker = buf[i++];
+    if (marker === 0xd8 || marker === 0xd9 || (marker >= 0xd0 && marker <= 0xd7) || marker === 0x01) continue;
+    if (i + 2 > buf.length) break;
+    const len = buf.readUInt16BE(i);
+    if ((marker >= 0xc0 && marker <= 0xc3) || (marker >= 0xc5 && marker <= 0xc7) || (marker >= 0xc9 && marker <= 0xcb) || (marker >= 0xcd && marker <= 0xcf)) {
+      const height = buf.readUInt16BE(i + 3);
+      const width = buf.readUInt16BE(i + 5);
+      return [width, height];
+    }
+    if (len < 2) break;
+    i += len;
+  }
+  throw new Error("Could not parse JPEG dimensions for " + filePath);
+}
 {
-  const { execFileSync } = require("child_process");
   const imgPath = path.join(SITE, "og-image.jpg");
   assert.ok(fs.existsSync(imgPath), "og-image.jpg missing");
-  const size = execFileSync("python3", ["-c", "from PIL import Image; print(*Image.open('" + imgPath + "').size)"]).toString().trim().split(" ").map(Number);
+  const size = jpegSize(imgPath);
   assert.deepStrictEqual(size, [1200, 630], "og-image must be 1200x630");
   for (const page of pages) {
     const h = read(page);
@@ -233,6 +254,135 @@ ok("no base64 images in JavaScript");
   assert.ok(js.indexOf("var waWin = window.open") < js.indexOf("var gWin = "), "WhatsApp tab is opened before the Google tab");
   assert.ok(/if \(gWin\) \{ gWin\.close\(\)/.test(js), "Google tab closes if the submit fails");
   ok("Google review: in form button and best effort tab on submit");
+}
+
+// Phase 5. Consent-gated GA4 conversion & drop-off event tracking (privacy-safe, synced to bundle.js)
+{
+  const vm = require("vm");
+  const consent = read("js/consent.js");
+  const bundle = read("js/bundle.js");
+  const events = [
+    "whatsapp_cta_click",
+    "call_cta_click",
+    "order_online_click",
+    "add_to_cart",
+    "begin_checkout",
+    "delivery_check",
+    "google_review_click",
+  ];
+  for (const evt of events) {
+    assert.ok(consent.includes("'" + evt + "'"), "consent.js missing event: " + evt);
+    assert.ok(bundle.includes("'" + evt + "'"), "bundle.js missing event: " + evt);
+  }
+  assert.ok(/saved\(\) !== 'granted' \|\| !window\.__wwGA \|\| typeof window\.gtag !== 'function'/.test(consent), "track() must be strictly consent-gated");
+  for (const piiField of ["coPhone", "coEmail", "coAddr", "coName", "hdArea", "coCode"]) {
+    assert.ok(!consent.includes(piiField), "consent.js must never read PII field: " + piiField);
+  }
+
+  // Runtime check in an isolated vm context: verify zero events before consent, exact events after consent
+  const runScenario = (initialConsent) => {
+    const store = initialConsent ? { ww_consent: initialConsent } : {};
+    const clickHandlers = [];
+    let observerCb = null;
+    const hdClasses = new Set();
+    const hdResult = {
+      classList: { contains: (c) => hdClasses.has(c) },
+    };
+    const elementsById = {
+      hdResult,
+      cartCount: { textContent: "2" },
+    };
+    const mkEl = (matches, extra = {}) => ({
+      closest(sel) {
+        for (const key of Object.keys(matches)) {
+          if (sel.includes(key)) return matches[key];
+        }
+        return null;
+      },
+      getAttribute(k) { return extra[k] || null; },
+      querySelector(sel) { return extra.qs ? extra.qs[sel] || null : null; },
+      textContent: extra.text || "",
+    });
+    const ctx = {
+      localStorage: {
+        getItem: (k) => (k in store ? store[k] : null),
+        setItem: (k, v) => { store[k] = String(v); },
+      },
+      sessionStorage: { getItem: () => null, setItem: () => {} },
+      window: {
+        location: { origin: "https://www.whiskandwondercakes.in", pathname: "/" },
+        matchMedia: () => ({ matches: false }),
+        dispatchEvent: () => {},
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      },
+      document: {
+        readyState: "complete",
+        head: { appendChild: () => {} },
+        body: { appendChild: () => {} },
+        createElement: () => ({
+          setAttribute: () => {},
+          querySelector: () => ({ addEventListener: () => {} }),
+        }),
+        getElementById: (id) => elementsById[id] || null,
+        querySelector: () => null,
+        addEventListener: (ev, fn) => { if (ev === "click") clickHandlers.push(fn); },
+      },
+      MutationObserver: function (cb) {
+        observerCb = cb;
+        return { observe: () => {} };
+      },
+      Event: function (t) { this.type = t; },
+      setTimeout: () => 0,
+      clearTimeout: () => {},
+    };
+    ctx.window.document = ctx.document;
+    vm.runInNewContext(consent, ctx);
+
+    const click = (target) => clickHandlers.forEach((fn) => fn({ target }));
+    const waHero = mkEl({ '.js-contact[data-contact="wa"]': mkEl({ ".hero": {} }) });
+    const callFloat = mkEl({ '.js-contact[data-contact="call"]': mkEl({ ".whatsapp-float": {} }) });
+    const shopHeader = mkEl({ 'a[href="#shop"]': mkEl({ "header": {} }) });
+    const shopCard = mkEl({}, {
+      qs: {
+        "h3": { textContent: "Black Forest" },
+        ".size-pill.active": { getAttribute: () => "2 lb (1 kg)" },
+      },
+    });
+    const addBtn = mkEl({ ".shop-card .add-btn": mkEl({ ".shop-card": shopCard }) });
+    const checkoutBtn = mkEl({ "#goCheckout": {} });
+    const reviewBtn = mkEl({ "#celebGoogle": mkEl({ "#celebration": {} }) });
+
+    click(waHero);
+    click(callFloat);
+    click(shopHeader);
+    click(addBtn);
+    click(checkoutBtn);
+    click(reviewBtn);
+    hdClasses.add("show");
+    hdClasses.add("ok");
+    if (observerCb) observerCb();
+    hdClasses.delete("ok");
+    hdClasses.add("maybe");
+    if (observerCb) observerCb();
+
+    return JSON.parse(JSON.stringify((ctx.window.dataLayer || []).filter((args) => args[0] === "event").map((args) => [args[1], args[2]])));
+  };
+
+  assert.deepStrictEqual(runScenario(null), [], "no GA4 events may fire before consent");
+  assert.deepStrictEqual(runScenario("denied"), [], "no GA4 events may fire when consent is denied");
+  const fired = runScenario("granted");
+  assert.deepStrictEqual(fired, [
+    ["whatsapp_cta_click", { location: "hero" }],
+    ["call_cta_click", { location: "floating" }],
+    ["order_online_click", { location: "header" }],
+    ["add_to_cart", { item_name: "Black Forest", item_variant: "2 lb (1 kg)" }],
+    ["begin_checkout", { item_count: 2 }],
+    ["google_review_click", { location: "feedback" }],
+    ["delivery_check", { result: "deliverable" }],
+    ["delivery_check", { result: "out_of_range" }],
+  ]);
+  ok("Phase 5 GA4 tracking: consent-gated, PII-free, all 7 funnel events verified and synced to bundle.js");
 }
 
 console.log(`\nAll ${pass} site checks passed.`);
