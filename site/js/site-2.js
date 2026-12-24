@@ -20,6 +20,16 @@
       "tag": "Timeless Classic",
       "perLb": 525,
       "badge": "Chef's Special",
+      "shortDesc": "Moist eggless cocoa sponge layered with airy fresh whipped cream, juicy dark cherries, and generous couverture chocolate shavings.",
+      "flavourProfile": "Rich cocoa sponge, lightly sweetened fresh cream & tangy dark cherries",
+      "occasions": "Birthdays, family dinners & timeless celebrations",
+      "servings": "1 lb serves 4 to 6 · 2 lb serves 8 to 12 · 3 lb serves 14 to 18",
+      "details": [
+        "Sponge & cream: Feather-light dark cocoa sponge layered with fresh whipped cream and dark cherry compote",
+        "Finish: Hand-curled chocolate shavings, piped cream rosettes and glossy cherries",
+        "Ideal for: Birthdays, family get-togethers and chocolate-cherry lovers",
+        "Serving guide: 1 lb (4–6 guests), 2 lb (8–12 guests), 3 lb (14–18 guests)"
+      ],
       "sizes": {
         "1 lb (500 g)": 525,
         "2 lb (1 kg)": 1050,
@@ -32,6 +42,16 @@
       "name": "Pineapple",
       "tag": "Fruity Favourite",
       "perLb": 375,
+      "shortDesc": "Pillow-soft vanilla sponge soaked in bright pineapple syrup, layered with whipped cream and golden fruit tidbits.",
+      "flavourProfile": "Light vanilla sponge, tropical pineapple chunks & cloud-soft cream",
+      "occasions": "Family birthdays, festive lunches & daytime gatherings",
+      "servings": "1 lb serves 4 to 6 · 2 lb serves 8 to 12 · 3 lb serves 14 to 18",
+      "details": [
+        "Sponge & cream: Tender eggless vanilla sponge layered with chilled whipped cream and juicy pineapple pieces",
+        "Finish: Golden pineapple slices, glazed cherries and textured ivory cream sides",
+        "Ideal for: Family birthdays, elders' celebrations and warm afternoon parties",
+        "Serving guide: 1 lb (4–6 guests), 2 lb (8–12 guests), 3 lb (14–18 guests)"
+      ],
       "sizes": {
         "1 lb (500 g)": 375,
         "2 lb (1 kg)": 750,
@@ -44,6 +64,16 @@
       "name": "Strawberry",
       "tag": "Fresh & Fruity",
       "perLb": 425,
+      "shortDesc": "Delicate berry-kissed sponge wrapped in silky pink cream, finished with a rosy glaze drip and piped rosettes.",
+      "flavourProfile": "Sweet strawberry crush, soft berry cream & glossy pink glaze",
+      "occasions": "Kids' birthdays, baby showers & cheerful surprises",
+      "servings": "1 lb serves 4 to 6 · 2 lb serves 8 to 12 · 3 lb serves 14 to 18",
+      "details": [
+        "Sponge & cream: Fluffy eggless sponge layered with sweet strawberry cream and berry compote",
+        "Finish: Soft pink glaze drip, hand-piped cream rosettes and fresh strawberry accents",
+        "Ideal for: Kids' parties, baby showers and cheerful birthday tables",
+        "Serving guide: 1 lb (4–6 guests), 2 lb (8–12 guests), 3 lb (14–18 guests)"
+      ],
       "sizes": {
         "1 lb (500 g)": 425,
         "2 lb (1 kg)": 850,
@@ -56,6 +86,16 @@
       "name": "Butterscotch",
       "tag": "Rich & Indulgent",
       "perLb": 425,
+      "shortDesc": "Warm buttery vanilla sponge paired with silky caramel cream, golden drip, and house-style crunchy praline bits.",
+      "flavourProfile": "Toasted caramel cream, buttery vanilla sponge & crisp praline crunch",
+      "occasions": "Kids' birthdays, milestone dinners & housewarmings",
+      "servings": "1 lb serves 4 to 6 · 2 lb serves 8 to 12 · 3 lb serves 14 to 18",
+      "details": [
+        "Sponge & cream: Rich eggless vanilla sponge filled with velvety butterscotch cream and caramelized crunch",
+        "Finish: Glossy golden caramel drip with crunchy butterscotch praline around the base",
+        "Ideal for: Family celebrations, kids' parties and caramel enthusiasts",
+        "Serving guide: 1 lb (4–6 guests), 2 lb (8–12 guests), 3 lb (14–18 guests)"
+      ],
       "sizes": {
         "1 lb (500 g)": 425,
         "2 lb (1 kg)": 850,
@@ -69,6 +109,16 @@
       "tag": "Signature Layers",
       "perLb": 575,
       "badge": "Customer Favourite",
+      "shortDesc": "Plush crimson cocoa-kissed sponge with velvety smooth cream frosting, dressed in fine red velvet crumb and piped swirls.",
+      "flavourProfile": "Subtle cocoa crimson sponge & lush, balanced vanilla cream frosting",
+      "occasions": "Anniversaries, engagements, date nights & milestone birthdays",
+      "servings": "1 lb serves 4 to 6 · 2 lb serves 8 to 12 · 3 lb serves 14 to 18",
+      "details": [
+        "Sponge & cream: Plush, tender crimson sponge with a delicate cocoa note and smooth cream frosting",
+        "Finish: Signature red velvet crumb sides topped with artisanal piped cream swirls",
+        "Ideal for: Anniversaries, engagements, Valentine's Day and romantic surprises",
+        "Serving guide: 1 lb (4–6 guests), 2 lb (8–12 guests), 3 lb (14–18 guests)"
+      ],
       "sizes": {
         "1 lb (500 g)": 575,
         "2 lb (1 kg)": 1150,
@@ -82,6 +132,16 @@
       "tag": "Classic & Elegant",
       "perLb": 375,
       "badge": "Most Demanding",
+      "shortDesc": "Our purest, cloud-soft eggless vanilla sponge with silky cream frosting, adorned with hand-piped roses and gold pearls.",
+      "flavourProfile": "Aromatic Madagascar-style vanilla sponge & silky ivory whipped cream",
+      "occasions": "Weddings, anniversaries, classic birthdays & custom themes",
+      "servings": "1 lb serves 4 to 6 · 2 lb serves 8 to 12 · 3 lb serves 14 to 18",
+      "details": [
+        "Sponge & cream: Soft, melt-in-mouth eggless vanilla sponge layered with smooth, lightly sweetened cream",
+        "Finish: Hand-piped rosettes, blush floral accents and delicate edible gold pearls",
+        "Ideal for: Weddings, anniversaries, classic birthdays and custom colour themes",
+        "Serving guide: 1 lb (4–6 guests), 2 lb (8–12 guests), 3 lb (14–18 guests)"
+      ],
       "sizes": {
         "1 lb (500 g)": 375,
         "2 lb (1 kg)": 750,
@@ -418,10 +478,18 @@
     grid.innerHTML = byKind('cake').map(function (p) {
       var sizes = cakeWeightKeys(p);
       if (!picked[p.id] || sizes.indexOf(picked[p.id]) < 0) picked[p.id] = DEFAULT_SIZE;
+      var descHtml = p.shortDesc ? '<p class="shop-desc">' + esc(p.shortDesc) + '</p>' : '';
+      var metaHtml = (p.occasions || p.servings)
+        ? '<div class="shop-meta">' +
+            (p.occasions ? '<span class="shop-meta-line"><strong>Ideal for:</strong> ' + esc(p.occasions) + '</span>' : '') +
+            (p.servings ? '<span class="shop-meta-line"><strong>Serves:</strong> ' + esc(p.servings) + '</span>' : '') +
+          '</div>'
+        : '';
       return '<article class="shop-card" data-id="' + esc(p.id) + '">' +
-        '<div class="shop-img"><img src="' + imgFor(p.name) + '" alt="' + esc(p.name) + ' cake" loading="lazy">' + (p.badge ? '<span class="ribbon">' + esc(p.badge) + '</span>' : '') + '</div>' +
-        '<div class="shop-body"><span class="tag">' + esc(p.tag || '') + '</span><h3>' + esc(p.name) + '</h3>' +
-        '<div class="size-row">' + sizes.map(function (s) { return '<button type="button" class="size-pill' + (s === picked[p.id] ? ' active' : '') + '" data-size="' + esc(s) + '">' + sizeHtml(s) + '</button>'; }).join('') + plusHtml(p) + '</div>' +
+        '<div class="shop-img"><img width="780" height="585" decoding="async" src="' + imgFor(p.name) + '" alt="' + esc(p.name) + ' eggless cake" loading="lazy">' + (p.badge ? '<span class="ribbon">' + esc(p.badge) + '</span>' : '') + '</div>' +
+        '<div class="shop-body"><div class="shop-top"><span class="tag">' + esc(p.tag || '') + '</span><button type="button" class="shop-info-btn" data-act="info" aria-label="View tasting notes for ' + esc(p.name) + '">Tasting notes</button></div><h3>' + esc(p.name) + '</h3>' +
+        descHtml + metaHtml +
+        '<div class="size-row">' + sizes.map(function (s) { return '<button type="button" class="size-pill' + (s === picked[p.id] ? ' active' : '') + '" data-size="' + esc(s) + '" aria-pressed="' + (s === picked[p.id] ? 'true' : 'false') + '">' + sizeHtml(s) + '</button>'; }).join('') + plusHtml(p) + '</div>' +
         '<div class="shop-foot"><span class="shop-price-wrap"><span class="shop-price">' + rupee(sizeValue(p, picked[p.id])) + '</span><small class="per-lb">' + rupee(p.perLb || 0) + ' per 1 lb</small></span><button type="button" class="btn btn-gold add-btn">Add to Cart</button></div></div></article>';
     }).join('');
   }
@@ -524,18 +592,27 @@
     document.body.style.overflow = '';
   }
 
-  /* ---------- details modal (party items, bundles, categories, "on request" items) ---------- */
+  /* ---------- details modal (cakes, party items, bundles, categories, "on request" items) ---------- */
   function openInfo(key) {
     var p = findProduct(key), d, priced = false;
-    if (p && kindOf(p) !== 'cake') { d = { name: p.name, tag: p.tag || '', desc: p.desc || '', details: p.details || [] }; priced = true; }
-    else { d = INFO[key]; }
+    if (p && kindOf(p) === 'cake') {
+      d = { name: p.name + ' Cake', tag: (p.tag || '100% Eggless') + ' · ' + rupee(p.perLb) + ' per 1 lb', desc: p.shortDesc || '', details: p.details || [] };
+      priced = true;
+    } else if (p && kindOf(p) !== 'cake') {
+      d = { name: p.name, tag: p.tag || '', desc: p.desc || '', details: p.details || [] };
+      priced = true;
+    } else {
+      d = INFO[key];
+    }
     if (!d) return;
     infoP = priced ? p : null;
-    infoSel = priced ? { size: Object.keys(p.sizes)[0], opt: p.opts ? p.opts[0] : '' } : {};
+    infoSel = priced ? { size: (kindOf(p) === 'cake' && picked[p.id]) ? picked[p.id] : Object.keys(p.sizes)[0], opt: p.opts ? p.opts[0] : '' } : {};
 
     var art = $('infoArt');
     art.className = 'info-art';
-    if (priced && kindOf(p) === 'party' && partyArtEl(key)) {
+    if (priced && kindOf(p) === 'cake') {
+      art.innerHTML = '<img width="780" height="585" decoding="async" src="' + imgFor(p.name) + '" alt="' + esc(p.name) + ' eggless cake">';
+    } else if (priced && kindOf(p) === 'party' && partyArtEl(key)) {
       var src = partyArtEl(key); art.className = src.className + ' info-art'; art.innerHTML = src.innerHTML;
     } else { art.textContent = (priced ? p.emoji : d.art) || '🎁'; }
 
@@ -836,8 +913,13 @@
       var pill = e.target.closest('.size-pill');
       if (pill) {
         picked[id] = pill.getAttribute('data-size');
-        card.querySelectorAll('.size-pill').forEach(function (b) { b.classList.toggle('active', b === pill); });
+        card.querySelectorAll('.size-pill').forEach(function (b) {
+          var on = b === pill;
+          b.classList.toggle('active', on);
+          b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
         card.querySelector('.shop-price').textContent = rupee(sizeValue(p, picked[id]));
+        return;
       }
       var plus = e.target.closest('.size-plus');
       if (plus && !plus.disabled) {
@@ -846,7 +928,10 @@
         renderShop();
         return;
       }
-      if (e.target.closest('.add-btn')) { add(id, picked[id], 1); }
+      if (e.target.closest('.add-btn')) { add(id, picked[id], 1); return; }
+      if (e.target.closest('[data-act="info"]') || e.target.closest('.shop-img') || e.target.closest('h3')) {
+        openInfo(id);
+      }
     });
 
     /* party cards: click = details, button = add */

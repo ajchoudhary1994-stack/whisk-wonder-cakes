@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en-IN">
 <head>
-<script src="js/img-fallback.js"></script>
-<script src="js/feedback-mode.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="js/img-fallback.js"></script>
+<script src="js/feedback-mode.js"></script>
 <title>Eggless Cake Bakery in Palampur | Whisk &amp; Wonder Cakes</title>
 <meta name="msvalidate.01" content="3EEE09B293BB9D2484DAE2D55F5A7AF6">
 <meta name="description" content="Eggless cake bakery and party store in Arla, Palampur. Baked fresh after you order, delivered within 10 km in 6 to 12 hours. Birthday, wedding and kids cakes.">
@@ -242,7 +242,7 @@
   ]
 }
 </script>
-<link rel="stylesheet" href="css/bundle.css?v=32">
+<link rel="stylesheet" href="css/bundle.css?v=38">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -367,48 +367,51 @@
 <body>
 <a href="#home" class="skip-link">Skip to content</a>
 
-<div class="preloader" id="preloader">
-  <img width="420" height="415" src="assets/photo-01.webp" alt="Whisk & Wonder Cakes" class="preloader-logo">
+<div class="preloader" id="preloader" aria-hidden="true">
+  <img width="420" height="415" decoding="async" fetchpriority="high" src="assets/photo-01.webp" alt="Whisk & Wonder Cakes" class="preloader-logo">
   <div class="preloader-line"></div>
 </div>
 
-<div class="progress-ribbon" id="progressRibbon"></div>
+<div class="progress-ribbon" id="progressRibbon" aria-hidden="true"></div>
 
 <header class="site-header" id="siteHeader">
   <div class="container nav-inner">
     <a href="#home" class="logo">
-      <img width="420" height="415" src="assets/photo-01.webp" alt="Whisk & Wonder Cakes logo" class="logo-img">
-      <span class="logo-word">Whisk <em>&</em> Wonder</span>
+      <img width="420" height="415" decoding="async" fetchpriority="high" src="assets/photo-01.webp" alt="Whisk & Wonder Cakes logo" class="logo-img">
+      <span class="logo-word">Whisk <em>&amp;</em> Wonder</span>
     </a>
-    <nav class="nav-links">
-      <a href="#founder">About</a>
+    <nav class="nav-links" aria-label="Primary navigation">
       <a href="#cakes">Cakes</a>
       <a href="#gallery">Gallery</a>
-      <a href="#shop">Order</a>
-      <a href="#party">Party Store</a>
-      <a href="#delivery">Delivery</a>
-      <a href="#faq">FAQ</a>
+      <a href="#shop">Order Online</a>
+      <a href="#founder">About Us</a>
       <a href="#contact">Contact</a>
     </nav>
     <div class="nav-right">
-      <button class="cart-btn" id="cartBtn" type="button" aria-label="Open cart"><svg viewBox="0 0 24 24" fill="none"><path d="M3 4h2.4l2.2 10.2a1.5 1.5 0 0 0 1.5 1.2h8.2a1.5 1.5 0 0 0 1.5-1.1L20.5 8H6.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="19.2" r="1.3" fill="currentColor"/><circle cx="17" cy="19.2" r="1.3" fill="currentColor"/></svg><span class="cart-count" id="cartCount">0</span></button>
+      <button class="cart-btn" id="cartBtn" type="button" aria-label="Open cart"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none"><path d="M3 4h2.4l2.2 10.2a1.5 1.5 0 0 0 1.5 1.2h8.2a1.5 1.5 0 0 0 1.5-1.1L20.5 8H6.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="19.2" r="1.3" fill="currentColor"/><circle cx="17" cy="19.2" r="1.3" fill="currentColor"/></svg><span class="cart-count" id="cartCount">0</span></button>
       <a class="btn btn-gold nav-cta" href="#shop">Order Online</a>
-      <button class="hamburger" id="hamburgerBtn" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu"><span></span></button>
+      <button class="hamburger" id="hamburgerBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu"><span></span></button>
     </div>
   </div>
 </header>
 
-<div class="mobile-menu" id="mobileMenu" data-lenis-prevent>
-  <img width="420" height="415" src="assets/photo-01.webp" alt="Whisk & Wonder Cakes logo" class="mobile-logo">
-  <a href="#founder">About</a>
-  <a href="#cakes">Cakes</a>
-  <a href="#gallery">Gallery</a>
-  <a href="#shop">Order</a>
-  <a href="#party">Party Store</a>
-  <a href="#delivery">Delivery</a>
-  <a href="#faq">FAQ</a>
-  <a href="#contact">Contact</a>
+<nav class="mobile-menu" id="mobileMenu" aria-label="Mobile navigation" aria-hidden="true" data-lenis-prevent>
+  <button type="button" class="mobile-close" id="mobileClose" aria-label="Close menu">&times;</button>
+  <img width="420" height="415" decoding="async" loading="lazy" src="assets/photo-01.webp" alt="Whisk & Wonder Cakes logo" class="mobile-logo">
+  <div class="mobile-menu-links">
+    <a href="#cakes">Cake Categories</a>
+    <a href="#gallery">Cake Gallery</a>
+    <a href="#shop">Order Online</a>
+    <a href="#party">Party Store</a>
+    <a href="#founder">About Anjali &amp; Team</a>
+    <a href="#delivery">Home Delivery</a>
+    <a href="#contact">Contact &amp; Hours</a>
   </div>
+  <div class="mobile-menu-actions">
+    <a class="btn btn-gold" href="#shop">Order Online</a>
+    <a class="btn btn-outline js-contact" data-contact="wa" href="https://wa.me/919459755408?text=Hi%20Whisk%20%26%20Wonder%2C%20I%27d%20like%20to%20order%20a%20cake" target="_blank" rel="noopener">WhatsApp Us</a>
+  </div>
+</nav>
 
 <main id="home">
 
@@ -421,7 +424,7 @@
     </div>
     <canvas class="scene3d" data-scene="confetti" aria-hidden="true"></canvas>
     <div class="container hero-content">
-      <span class="st-10 eyebrow">Eggless home bakery in Arla, Palampur</span>
+      <span class="st-10 eyebrow">100% Eggless Home Bakery · Arla, Palampur</span>
       <h1 class="hero-title">
         <span class="word">Freshly</span>
         <span class="word">Baked.</span><br>
@@ -431,37 +434,37 @@
         <span class="word">With</span>
         <span class="word">Love.</span>
       </h1>
-      <p class="hero-sub">Baked in a clean home kitchen, only after you order. Real butter, fresh cream and couverture chocolate, 100% eggless, soft in the first bite, and delivered within 6 to 12 hours. No frozen stock. No old shelves.</p>
+      <p class="hero-sub">Baked in our spotless Palampur home kitchen only after you order. Real butter, fresh cream and couverture chocolate, 100% eggless, delivered in 6 to 12 hours. Zero frozen stock.</p>
       <div class="hero-actions">
         <a class="btn btn-gold js-contact" data-contact="wa" href="https://wa.me/919459755408?text=Hi%20Whisk%20%26%20Wonder%2C%20I%27d%20like%20to%20order%20a%20cake" target="_blank" rel="noopener">Order on WhatsApp<span class="seal"></span></a>
+        <a class="btn btn-quiet" href="#shop">Order Online &darr;</a>
       </div>
       <div class="hero-badges">
-        <span><svg viewBox="0 0 24 24" fill="none"><path d="M4 12l5 5L20 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>100% Eggless</span>
-        <span><svg viewBox="0 0 24 24" fill="none"><path d="M4 12l5 5L20 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Baked After Order</span>
-        <span><svg viewBox="0 0 24 24" fill="none"><path d="M4 12l5 5L20 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Delivered in 6 to 12 Hrs</span>
-        <span><svg viewBox="0 0 24 24" fill="none"><path d="M4 12l5 5L20 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>We Only Use Premium Ingredients</span>
-        <span><svg viewBox="0 0 24 24" fill="none"><path d="M4 12l5 5L20 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Home Delivery Within 10 km</span>
-        <span><svg viewBox="0 0 24 24" fill="none"><path d="M4 12l5 5L20 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Party Supplies Available</span>
+        <span><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none"><path d="M4 12l5 5L20 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>100% Eggless</span>
+        <span><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none"><path d="M4 12l5 5L20 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Baked Fresh After Order</span>
+        <span><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none"><path d="M4 12l5 5L20 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Delivered in 6 to 12 Hrs</span>
+        <span><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none"><path d="M4 12l5 5L20 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>10 km Home Delivery</span>
+        <span><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none"><path d="M4 12l5 5L20 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Party Supplies Available</span>
       </div>
       <div class="hero-proof trust-block" aria-labelledby="trustTitle">
-        <p class="trust-title" id="trustTitle"><span>The Trust Behind Every Cake</span></p>
+        <h2 class="trust-title" id="trustTitle"><span>The Trust Behind Every Cake</span></h2>
         <ul class="trust-grid">
           <li class="trust-item">
-            <span class="trust-icon"><img src="assets/photo-02.webp" alt="" width="56" height="56" loading="lazy"></span>
+            <span class="trust-icon"><img src="assets/photo-02.webp" alt="" width="56" height="56" loading="lazy" decoding="async"></span>
             <div class="trust-copy">
               <h3>Loved by 1,000+ Customers</h3>
               <p>Every cake is made with the same love, care and attention to detail.</p>
             </div>
           </li>
           <li class="trust-item">
-            <span class="trust-icon"><img src="assets/photo-03.webp" alt="" width="56" height="56" loading="lazy"></span>
+            <span class="trust-icon"><img src="assets/photo-03.webp" alt="" width="56" height="56" loading="lazy" decoding="async"></span>
             <div class="trust-copy">
               <h3>3+ Years of Baking Excellence</h3>
               <p>Three years of crafting fresh, handcrafted cakes, one order at a time.</p>
             </div>
           </li>
           <li class="trust-item">
-            <span class="trust-icon"><img src="assets/fssai-icon.webp" alt="FSSAI logo" width="56" height="56" loading="lazy"></span>
+            <span class="trust-icon"><img src="assets/fssai-icon.webp" alt="FSSAI logo" width="56" height="56" loading="lazy" decoding="async"></span>
             <div class="trust-copy">
               <h3>FSSAI Registered</h3>
               <p>Registered with the Food Safety and Standards Authority of India.</p>
@@ -501,48 +504,81 @@
   <section class="gallery" id="gallery">
     <div class="container">
       <div class="section-head reveal">
-        <span class="st-10 eyebrow">Premium Gallery</span>
+        <span class="st-10 eyebrow">Artisanal Cake Gallery</span>
         <h2 class="st-11 section-title">A closer look at our craft</h2>
-        <svg class="ribbon-underline" viewBox="0 0 96 14"><path d="M2 8c14-10 20 6 34-2s20 6 34-2s20 6 24 0" /></svg>
-        <p class="section-sub">Every finish is piped, painted or sculpted by hand. Tap any cake to see its flavours, finish and details.</p>
+        <svg class="ribbon-underline" aria-hidden="true" focusable="false" viewBox="0 0 96 14"><path d="M2 8c14-10 20 6 34-2s20 6 34-2s20 6 24 0" /></svg>
+        <p class="section-sub">Every finish is piped, painted or sculpted by hand. Filter by celebration and tap any cake for flavour notes and ordering details.</p>
       </div>
+      <div class="gallery-tabs" role="tablist" aria-label="Cake gallery categories">
+        <button type="button" class="gallery-tab is-active" role="tab" aria-selected="true" tabindex="0" data-filter="all">All Cakes</button>
+        <button type="button" class="gallery-tab" role="tab" aria-selected="false" tabindex="-1" data-filter="birthday">Birthday</button>
+        <button type="button" class="gallery-tab" role="tab" aria-selected="false" tabindex="-1" data-filter="anniversary">Anniversary</button>
+        <button type="button" class="gallery-tab" role="tab" aria-selected="false" tabindex="-1" data-filter="wedding">Wedding</button>
+        <button type="button" class="gallery-tab" role="tab" aria-selected="false" tabindex="-1" data-filter="kids-custom">Kids &amp; Custom</button>
+        <button type="button" class="gallery-tab" role="tab" aria-selected="false" tabindex="-1" data-filter="classics">Classics</button>
+      </div>
+      <p class="sr-only" id="galleryStatus" role="status" aria-live="polite">Showing all cakes.</p>
       <div class="gallery-grid" id="galleryGrid">
         <div class="gallery-item reveal feature" role="button" tabindex="0" aria-label="View details: Celebration Cakes"
+             data-cats="birthday anniversary wedding"
              data-name="Celebration Cakes" data-tag="Signature · For every special moment" data-desc="A soft cream cake finished in textured buttercream and crowned with hand-piped pink and ivory rosettes, gold pearls and delicate floral accents. Your message is written by hand on top, so it feels made for the person you are celebrating." data-flavour="Vanilla, Chocolate, Butterscotch and more" data-best="Birthdays, anniversaries, baby showers, engagements" data-finish="Buttercream rosettes, gold pearls, floral accents">
-          <img width="800" height="800" src="assets/photo-10.webp" alt="Celebration cake with pink and ivory buttercream rosettes, gold pearls and florals" loading="lazy">
-          <div class="g-overlay"><span>Celebration Cakes</span><em>Tap for details</em></div>
+          <img width="800" height="800" decoding="async" src="assets/photo-10.webp" alt="Celebration cake with pink and ivory buttercream rosettes, gold pearls and florals" loading="lazy">
+          <div class="g-overlay"><span class="g-cat">Signature</span><span class="g-name">Celebration Cakes</span><em>Tap for details</em></div>
         </div>
         <div class="gallery-item reveal reveal-delay-1" role="button" tabindex="0" aria-label="View details: Black Forest"
+             data-cats="birthday classics"
              data-name="Black Forest" data-tag="Timeless Classic" data-desc="Light chocolate sponge layered with whipped cream and dark cherries, wrapped in generous chocolate shavings and topped with glossy cherries. Rich, creamy and never heavy." data-flavour="Chocolate, cherry and cream" data-best="Birthdays, family get-togethers, anytime cravings" data-finish="Chocolate shavings, cream rosettes, cherries">
-          <img width="780" height="624" src="assets/photo-11.webp" alt="Black Forest cake with cherries and chocolate shavings" loading="lazy">
-          <span class="ribbon">Chef&#x27;s Special</span><div class="g-overlay"><span>Black Forest</span><em>Tap for details</em></div>
+          <img width="780" height="624" decoding="async" src="assets/photo-11.webp" alt="Black Forest cake with cherries and chocolate shavings" loading="lazy">
+          <span class="ribbon">Chef&#x27;s Special</span><div class="g-overlay"><span class="g-cat">Classics</span><span class="g-name">Black Forest</span><em>Tap for details</em></div>
         </div>
         <div class="gallery-item reveal reveal-delay-2" role="button" tabindex="0" aria-label="View details: Red Velvet"
+             data-cats="anniversary wedding classics"
              data-name="Red Velvet" data-tag="Signature Layers" data-desc="Velvety crimson sponge in soft layers with smooth cream frosting, finished with red velvet crumb and piped swirls. A showstopper the moment it is sliced." data-flavour="Red velvet and vanilla cream" data-best="Anniversaries, date nights, Valentine&#x27;s Day" data-finish="Crumb-coated sides, cream swirls">
-          <img width="780" height="780" src="assets/photo-12.webp" alt="Sliced red velvet cake with cream frosting" loading="lazy">
-          <span class="ribbon">Customer Favourite</span><div class="g-overlay"><span>Red Velvet</span><em>Tap for details</em></div>
+          <img width="780" height="780" decoding="async" src="assets/photo-12.webp" alt="Sliced red velvet cake with cream frosting" loading="lazy">
+          <span class="ribbon">Customer Favourite</span><div class="g-overlay"><span class="g-cat">Anniversary</span><span class="g-name">Red Velvet</span><em>Tap for details</em></div>
         </div>
-        <div class="gallery-item reveal reveal-delay-3" role="button" tabindex="0" aria-label="View details: Butterscotch"
+        <div class="gallery-item reveal reveal-delay-3" role="button" tabindex="0" aria-label="View details: Two-Tier Butterfly Birthday Cake"
+             data-cats="birthday kids-custom"
+             data-name="Butterfly Tier Cake" data-tag="Birthday · Handcrafted 2-Tier" data-desc="A joyful two-tier eggless celebration cake in pastel sky blue buttercream, accented with delicate butterflies, edible gold pearls and custom piping for milestone birthdays." data-flavour="Choice of Vanilla, Butterscotch, Pineapple or Black Forest" data-best="Milestone birthdays, kids' parties, family celebrations" data-finish="Textured blue buttercream, butterflies, edible gold pearls">
+          <img width="675" height="900" decoding="async" src="assets/cakes/real-birthday.webp" alt="Eggless two-tier birthday cake with blue buttercream, butterflies and gold pearls" loading="lazy">
+          <span class="ribbon">Custom Tier</span><div class="g-overlay"><span class="g-cat">Birthday</span><span class="g-name">Butterfly Tier Cake</span><em>Tap for details</em></div>
+        </div>
+        <div class="gallery-item reveal" role="button" tabindex="0" aria-label="View details: Butterscotch"
+             data-cats="birthday classics"
              data-name="Butterscotch" data-tag="Rich &amp; Indulgent" data-desc="Buttery vanilla sponge with silky butterscotch cream, a golden caramel drip and crunchy butterscotch bits all around the base." data-flavour="Butterscotch and caramel" data-best="Kids&#x27; birthdays, family celebrations" data-finish="Caramel drip, butterscotch crunch">
-          <img width="780" height="780" src="assets/photo-13.webp" alt="Butterscotch cake with caramel drip and crunchy toffee bits" loading="lazy">
-          <div class="g-overlay"><span>Butterscotch</span><em>Tap for details</em></div>
+          <img width="780" height="780" decoding="async" src="assets/photo-13.webp" alt="Butterscotch cake with caramel drip and crunchy toffee bits" loading="lazy">
+          <div class="g-overlay"><span class="g-cat">Classics</span><span class="g-name">Butterscotch</span><em>Tap for details</em></div>
         </div>
-        <div class="gallery-item reveal" role="button" tabindex="0" aria-label="View details: Pineapple"
+        <div class="gallery-item reveal reveal-delay-1" role="button" tabindex="0" aria-label="View details: Pineapple"
+             data-cats="birthday classics"
              data-name="Pineapple" data-tag="Fruity Favourite" data-desc="Soft sponge layered with light whipped cream and juicy pineapple, topped with golden pineapple pieces and glazed cherries. Fresh, light and perfectly balanced." data-flavour="Pineapple and cream" data-best="Birthdays, festive lunches, summer celebrations" data-finish="Pineapple pieces, cherries, textured cream sides">
-          <img width="780" height="780" src="assets/photo-14.webp" alt="Pineapple cake with cherries and pineapple pieces" loading="lazy">
-          <div class="g-overlay"><span>Pineapple</span><em>Tap for details</em></div>
+          <img width="780" height="780" decoding="async" src="assets/photo-14.webp" alt="Pineapple cake with cherries and pineapple pieces" loading="lazy">
+          <div class="g-overlay"><span class="g-cat">Classics</span><span class="g-name">Pineapple</span><em>Tap for details</em></div>
         </div>
-        <div class="gallery-item reveal reveal-delay-1 wide-full" role="button" tabindex="0" aria-label="View details: Strawberry"
+        <div class="gallery-item reveal reveal-delay-2" role="button" tabindex="0" aria-label="View details: Strawberry"
+             data-cats="birthday kids-custom classics"
              data-name="Strawberry" data-tag="Fresh &amp; Fruity" data-desc="Light strawberry-cream sponge under a rosy glaze, finished with a soft pink drip, cream rosettes and fresh strawberries on top." data-flavour="Strawberry and cream" data-best="Kids&#x27; parties, baby showers, girls&#x27; birthdays" data-finish="Pink drip, cream rosettes, fresh strawberries">
-          <img width="780" height="624" src="assets/photo-15.webp" alt="Strawberry cake with fresh strawberries and pink glaze drip" loading="lazy">
-          <div class="g-overlay"><span>Strawberry</span><em>Tap for details</em></div>
+          <img width="780" height="624" decoding="async" src="assets/photo-15.webp" alt="Strawberry cake with fresh strawberries and pink glaze drip" loading="lazy">
+          <div class="g-overlay"><span class="g-cat">Kids &amp; Custom</span><span class="g-name">Strawberry</span><em>Tap for details</em></div>
         </div>
-        <div class="gallery-item reveal reveal-delay-1" role="button" tabindex="0" aria-label="View details: Vanilla"
+        <div class="gallery-item reveal reveal-delay-3" role="button" tabindex="0" aria-label="View details: Vanilla"
+             data-cats="anniversary wedding classics"
              data-name="Vanilla" data-tag="Classic &amp; Elegant" data-desc="A soft, classic vanilla sponge with smooth cream frosting, finished with piped rosettes, pink roses and gold pearls. Light, elegant and made for any celebration." data-flavour="Vanilla and cream" data-best="Anniversaries, weddings, classic birthdays" data-finish="Pink roses, gold pearls, smooth cream">
-          <img src="assets/vanilla.webp" width="800" height="599" loading="lazy" alt="Vanilla cake with pink roses and gold pearls">
-          <span class="ribbon">Most Demanding</span><div class="g-overlay"><span>Vanilla</span><em>Tap for details</em></div>
+          <img src="assets/vanilla.webp" width="800" height="599" decoding="async" loading="lazy" alt="Vanilla cake with pink roses and gold pearls">
+          <span class="ribbon">Most Demanding</span><div class="g-overlay"><span class="g-cat">Wedding</span><span class="g-name">Vanilla</span><em>Tap for details</em></div>
         </div>
-        
+        <div class="gallery-item reveal" role="button" tabindex="0" aria-label="View details: Blush Floral Birthday Cake"
+             data-cats="birthday anniversary kids-custom"
+             data-name="Blush Floral Cake" data-tag="Custom · Hand-Piped Florals" data-desc="Soft blush pink cream finish crowned with handcrafted floral accents and custom lettering. Made fresh to match your celebration palette." data-flavour="Any flavour from our 100% eggless menu" data-best="Birthdays, baby showers, bridal showers" data-finish="Blush buttercream, floral details, custom message">
+          <img width="507" height="900" decoding="async" src="assets/cakes/pink-birthday.webp" alt="Blush pink handcrafted eggless birthday cake with floral details" loading="lazy">
+          <div class="g-overlay"><span class="g-cat">Kids &amp; Custom</span><span class="g-name">Blush Floral Cake</span><em>Tap for details</em></div>
+        </div>
+        <div class="gallery-item reveal reveal-delay-1" role="button" tabindex="0" aria-label="View details: Bespoke Celebration Theme Cake"
+             data-cats="kids-custom birthday"
+             data-name="Bespoke Theme Cake" data-tag="Custom Design · Made to Order" data-desc="Custom colour palette and hand-piped celebration details crafted from your idea or reference photo, baked 100% eggless in our Arla kitchen." data-flavour="Choice of any menu flavour" data-best="Father's Day, kids' themes, personal milestones" data-finish="Bespoke buttercream palette and custom detailing">
+          <img width="506" height="900" decoding="async" src="assets/cakes/blue-fathers-day.webp" alt="Blue bespoke theme eggless celebration cake handcrafted in Palampur" loading="lazy">
+          <div class="g-overlay"><span class="g-cat">Kids &amp; Custom</span><span class="g-name">Bespoke Theme Cake</span><em>Tap for details</em></div>
+        </div>
       </div>
       <p class="gallery-disclaimer">Every Whisk &amp; Wonder cake is freshly handcrafted just for you. Slight variations in design, colours, flowers and decorative elements may occur, ensuring every cake is one of a kind while preserving its overall elegance and theme.</p>
     </div>
@@ -610,9 +646,9 @@
   <div class="pd-overlay" id="partyDetail" hidden>
     <div class="pd-card" role="dialog" aria-modal="true" aria-labelledby="pdTitle" data-lenis-prevent>
       <button type="button" class="pd-close" id="pdClose" aria-label="Close">&times;</button>
-      <div class="pd-img"><img id="pdImg" alt="" width="800" height="600"></div>
+      <div class="pd-img"><img id="pdImg" alt="" width="800" height="600" decoding="async" loading="lazy"></div>
       <div class="pd-body">
-        <h3 id="pdTitle"></h3>
+        <h3 id="pdTitle">Party item details</h3>
         <p id="pdDesc"></p>
         <a class="btn btn-gold" id="pdWa" href="#" target="_blank" rel="noopener">Enquire on WhatsApp</a>
       </div>
@@ -660,7 +696,7 @@
     <div class="container">
       <div class="gallery-cta reveal reveal-delay-2">
           <span class="st-10 eyebrow">Made For You</span>
-          <h3 id="mfyTitle">Have a design in mind?</h3>
+          <h2 id="mfyTitle">Have a design in mind?</h2>
           <p>Share a reference photo or theme and we’ll recreate it in fondant, buttercream or a semi naked finish.</p>
           <div class="gc-actions">
             <a class="btn btn-gold js-contact" data-contact="wa" data-msg="Hi Whisk &amp; Wonder, I want a custom design cake" href="https://wa.me/919459755408">Custom Design Chat</a>
@@ -678,23 +714,23 @@
       </div>
       <div class="cat-grid">
         <a class="cat-card reveal" href="https://wa.me/919459755408?text=Hi%2C%20I%27d%20like%20to%20enquire%20about%20a%20Celebration%20Cake" target="_blank" rel="noopener">
-          <img width="675" height="900" src="assets/cakes/real-birthday.webp" alt="Eggless two-tier birthday cake in Palampur with blue buttercream, butterflies and gold pearls" loading="lazy">
-          <span class="cat-corner"><svg viewBox="0 0 24 24" fill="none"><path d="M7 17 17 7M9 7h8v8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <img width="675" height="900" decoding="async" src="assets/cakes/real-birthday.webp" alt="Eggless two-tier birthday cake in Palampur with blue buttercream, butterflies and gold pearls" loading="lazy">
+          <span class="cat-corner" aria-hidden="true"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none"><path d="M7 17 17 7M9 7h8v8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
           <div class="cat-label"><span>Celebrate</span><h3>Celebration Cakes</h3></div>
         </a>
         <a class="cat-card reveal reveal-delay-1" href="https://wa.me/919459755408?text=Hi%2C%20I%27d%20like%20to%20enquire%20about%20an%20Anniversary%20Cake" target="_blank" rel="noopener">
-          <img width="675" height="900" src="assets/photo-12.webp" alt="Eggless anniversary cake in Palampur by Whisk &amp; Wonder Cakes" loading="lazy">
-          <span class="cat-corner"><svg viewBox="0 0 24 24" fill="none"><path d="M7 17 17 7M9 7h8v8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <img width="675" height="900" decoding="async" src="assets/photo-12.webp" alt="Eggless anniversary cake in Palampur by Whisk &amp; Wonder Cakes" loading="lazy">
+          <span class="cat-corner" aria-hidden="true"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none"><path d="M7 17 17 7M9 7h8v8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
           <div class="cat-label"><span>Cherish</span><h3>Anniversary Cakes</h3></div>
         </a>
         <a class="cat-card reveal reveal-delay-2" href="https://wa.me/919459755408?text=Hi%2C%20I%27d%20like%20to%20enquire%20about%20a%20Wedding%20Cake" target="_blank" rel="noopener">
-          <img width="675" height="900" src="assets/vanilla.webp" alt="Eggless vanilla wedding cake with pink roses and gold pearls by Whisk &amp; Wonder Cakes" loading="lazy">
-          <span class="cat-corner"><svg viewBox="0 0 24 24" fill="none"><path d="M7 17 17 7M9 7h8v8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <img width="675" height="900" decoding="async" src="assets/vanilla.webp" alt="Eggless vanilla wedding cake with pink roses and gold pearls by Whisk &amp; Wonder Cakes" loading="lazy">
+          <span class="cat-corner" aria-hidden="true"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none"><path d="M7 17 17 7M9 7h8v8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
           <div class="cat-label"><span>Forever</span><h3>Wedding Cakes</h3></div>
         </a>
         <a class="cat-card reveal reveal-delay-3" href="https://wa.me/919459755408?text=Hi%2C%20I%27d%20like%20to%20enquire%20about%20a%20Kids%20Theme%20Cake" target="_blank" rel="noopener">
-          <img width="675" height="900" src="assets/photo-15.webp" alt="Eggless strawberry cake for kids' birthday parties, Whisk &amp; Wonder Cakes Palampur" loading="lazy">
-          <span class="cat-corner"><svg viewBox="0 0 24 24" fill="none"><path d="M7 17 17 7M9 7h8v8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <img width="675" height="900" decoding="async" src="assets/photo-15.webp" alt="Eggless strawberry cake for kids' birthday parties, Whisk &amp; Wonder Cakes Palampur" loading="lazy">
+          <span class="cat-corner" aria-hidden="true"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none"><path d="M7 17 17 7M9 7h8v8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
           <div class="cat-label"><span>Delight</span><h3>Kids Theme Cakes</h3></div>
         </a>
       </div>
@@ -755,23 +791,31 @@
     </div>
   </section>
 
-  <section class="founder" id="founder">
+  <section class="founder" id="founder" aria-labelledby="founderTitle">
     <div class="container">
       <div class="founder-grid">
         <div class="founder-photo reveal">
-          <img src="assets/photo-05.webp" alt="Anjali in her chef whites and apron, holding a freshly finished chocolate cake in her bakery kitchen" width="450" height="800" loading="lazy">
+          <img src="assets/photo-05.webp" alt="Anjali in her chef whites and apron, holding a freshly finished chocolate cake in her home bakery kitchen in Arla, Palampur" width="450" height="800" loading="lazy" decoding="async">
+          <span class="founder-photo-cap">Anjali · Whisk &amp; Wonder Home Kitchen, Arla</span>
         </div>
-        <div class="founder-mark reveal">
-          <svg viewBox="0 0 64 48" fill="none"><path d="M14 0C6 4 0 12 0 22c0 8 6 14 13 14 6 0 11-5 11-11S19 14 13 14c-1 0-2 0-3 .3C12 8 17 3 24 0l-10 0Z" fill="currentColor"/><path d="M50 0c-8 4-14 12-14 22 0 8 6 14 13 14 6 0 11-5 11-11S55 14 49 14c-1 0-2 0-3 .3C48 8 53 3 60 0l-10 0Z" fill="currentColor"/></svg>
+        <div class="founder-mark reveal" aria-hidden="true">
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 64 48" fill="none"><path d="M14 0C6 4 0 12 0 22c0 8 6 14 13 14 6 0 11-5 11-11S19 14 13 14c-1 0-2 0-3 .3C12 8 17 3 24 0l-10 0Z" fill="currentColor"/><path d="M50 0c-8 4-14 12-14 22 0 8 6 14 13 14 6 0 11-5 11-11S55 14 49 14c-1 0-2 0-3 .3C48 8 53 3 60 0l-10 0Z" fill="currentColor"/></svg>
         </div>
         <div class="founder-body reveal reveal-delay-1">
-          <span class="eyebrow">A Word From Our Founder</span>
-          <p>I'm Anjali, the founder of Whisk &amp; Wonder Cakes. Pichle 3 saal se hum Palampur aur aas paas ke parivaaron ke liye cake bana rahe hain, aur aaj 1000+ khush customers apne celebrations ke liye hum par bharosa karte hain.</p>
-          <p>Hamara har cake tabhi banta hai jab aapka order confirm ho jata hai, kyunki cake aapke paas taaza pahunchna chahiye. Hum par bharosa karne aur hamein chunne ke liye aapka shukriya.</p>
-          <p>Waqt ke saath hum apni recipes, decoration aur delivery ko aur behtar karte rahenge, taaki hamare saath har celebration pichle se thoda aur khaas lage.</p>
+          <span class="eyebrow">Our Story · Anjali &amp; Team</span>
+          <h2 class="section-title founder-title" id="founderTitle">Baked with heart, from our home kitchen to your family table</h2>
+          <p class="founder-quote">“A celebration cake should never sit on a cold display shelf waiting for a buyer. It should be baked only when someone calls with a reason to celebrate.”</p>
+          <p>What began over <strong>3 years ago</strong> in our quiet home kitchen in <strong>Arla, Palampur</strong> has grown into a cherished part of <strong>1,000+ family celebrations</strong> across Palampur and nearby villages. Together as <strong>Anjali &amp; Team</strong>, we pour genuine care into every single batter, swirl, and ribbon we tie.</p>
+          <p>Every cake that leaves our kitchen is <strong>100% eggless</strong> and baked strictly <em>after</em> your order is confirmed — using real butter, fresh whipped cream, couverture chocolate, and spotless home-kitchen hygiene. Whether it is a child's first birthday, your parents' silver anniversary, or a quiet evening surprise, we treat your celebration like our own.</p>
+          <p class="founder-hinglish">“Pichle 3 saal se hum Palampur aur Arla ke parivaaron ke liye pyaar aur bharose se cake bana rahe hain. Aapke har khaas pal ka hissa banne ke liye dil se shukriya.”</p>
+          <div class="founder-pillars">
+            <div class="founder-pillar"><strong>3+ Years</strong><span>Baking in Palampur</span></div>
+            <div class="founder-pillar"><strong>1,000+</strong><span>Happy Families</span></div>
+            <div class="founder-pillar"><strong>100%</strong><span>Eggless &amp; Made Fresh</span></div>
+          </div>
           <div class="founder-signature">
-            <span class="founder-name">Anjali</span>
-            <span class="founder-role">Founder, Whisk &amp; Wonder Cakes</span>
+            <span class="founder-name">Anjali &amp; Team</span>
+            <span class="founder-role">Founder &amp; Home Bakers, Whisk &amp; Wonder Cakes · Arla, Palampur</span>
           </div>
         </div>
       </div>
@@ -1120,46 +1164,56 @@
     <div class="container fb-back"><a class="fb-home" href="/">Visit our website</a></div>
   </section>
 
-  <section class="contact" id="contact">
+  <section class="contact" id="contact" aria-labelledby="contactTitle">
     <div class="container">
       <div class="section-head reveal">
         <span class="eyebrow">Get In Touch</span>
-        <h2 class="section-title">Let's plan your celebration</h2>
-        <svg class="ribbon-underline" viewBox="0 0 96 14"><path d="M2 8c14-10 20 6 34-2s20 6 34-2s20 6 24 0" /></svg>
+        <h2 class="section-title" id="contactTitle">Let's plan your celebration</h2>
+        <svg class="ribbon-underline" aria-hidden="true" focusable="false" viewBox="0 0 96 14"><path d="M2 8c14-10 20 6 34-2s20 6 34-2s20 6 24 0" /></svg>
+        <p class="section-sub">Tap once to message us on WhatsApp or call directly. We are open every day from <strong>9:00 AM to 9:00 PM</strong> for fresh orders, pickup and home delivery across Palampur &amp; Arla.</p>
       </div>
       <div class="contact-grid">
         <div class="contact-cards reveal">
-          <div class="contact-card dual">
-            <svg viewBox="0 0 24 24" fill="none"><path d="M4 5c0 8 7 15 15 15l3-4-6-3-2 2c-2-1-4-3-5-5l2-2-3-6-4 3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
-            <h3>Call Now</h3>
-            <a class="num-link" href="tel:+919459755408"><b>Primary</b>+91 94597 55408</a>
-            <a class="num-link" href="tel:+918219938169"><b>Alternate</b>+91 82199 38169</a>
+          <div class="contact-card dual contact-card-wa">
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none"><path d="M4 20l1.4-4.2A8 8 0 1 1 9 18.5L4 20Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+            <h3>WhatsApp Us</h3>
+            <p class="contact-card-sub">Fastest way to share reference photos &amp; confirm orders</p>
+            <a class="num-link num-wa" href="https://wa.me/919459755408?text=Hi%20Whisk%20%26%20Wonder%2C%20I%27d%20like%20to%20order%20a%20cake" target="_blank" rel="noopener" aria-label="Chat on WhatsApp Primary number +91 94597 55408"><b>Primary WhatsApp</b><span>+91 94597 55408</span></a>
+            <a class="num-link num-wa" href="https://wa.me/918219938169?text=Hi%20Whisk%20%26%20Wonder%2C%20I%27d%20like%20to%20order%20a%20cake" target="_blank" rel="noopener" aria-label="Chat on WhatsApp Alternate number +91 82199 38169"><b>Alternate WhatsApp</b><span>+91 82199 38169</span></a>
           </div>
-          <div class="contact-card dual">
-            <svg viewBox="0 0 24 24" fill="none"><path d="M4 20l1.4-4.2A8 8 0 1 1 9 18.5L4 20Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
-            <h3>WhatsApp</h3>
-            <a class="num-link" href="https://wa.me/919459755408?text=Hi%20Whisk%20%26%20Wonder%2C%20I%27d%20like%20to%20order%20a%20cake" target="_blank" rel="noopener"><b>Primary</b>+91 94597 55408</a>
-            <a class="num-link" href="https://wa.me/918219938169?text=Hi%20Whisk%20%26%20Wonder%2C%20I%27d%20like%20to%20order%20a%20cake" target="_blank" rel="noopener"><b>Alternate</b>+91 82199 38169</a>
+          <div class="contact-card dual contact-card-call">
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none"><path d="M4 5c0 8 7 15 15 15l3-4-6-3-2 2c-2-1-4-3-5-5l2-2-3-6-4 3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+            <h3>Call Directly</h3>
+            <p class="contact-card-sub">Speak with Anjali &amp; Team for urgent or custom cakes</p>
+            <a class="num-link" href="tel:+919459755408" aria-label="Call Primary number +91 94597 55408"><b>Primary Call</b><span>+91 94597 55408</span></a>
+            <a class="num-link" href="tel:+918219938169" aria-label="Call Alternate number +91 82199 38169"><b>Alternate Call</b><span>+91 82199 38169</span></a>
           </div>
-          <a class="contact-card" href="mailto:whiskandwondercakesofficial@gmail.com">
-            <svg viewBox="0 0 24 24" fill="none"><path d="M3 6h18v12H3V6Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M3 6l9 7 9-7" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
-            <h4>Email</h4><p>whiskandwondercakesofficial@gmail.com</p>
+          <div class="contact-card contact-card-hours">
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            <h3>Hours &amp; Delivery</h3>
+            <p><strong>9:00 AM to 9:00 PM</strong> (All 7 days)</p>
+            <p>Free pickup from Arla · Home delivery within 10 km in 6 to 12 hours</p>
+          </div>
+          <a class="contact-card" href="https://maps.app.goo.gl/9oWqRXAPEYTbpKos5?g_st=ac" target="_blank" rel="noopener">
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none"><path d="M12 21s7-7.2 7-12a7 7 0 1 0-14 0c0 4.8 7 12 7 12Z" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="9" r="2.4" stroke="currentColor" stroke-width="1.6"/></svg>
+            <h3>Kitchen &amp; Pickup</h3>
+            <p>Near Concrete Plant Arla, Palampur, Himachal Pradesh 176102</p>
           </a>
-          <a class="contact-card" href="https://www.whiskandwondercakes.in" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" stroke="currentColor" stroke-width="1.6"/></svg>
-            <h4>Website</h4><p>www.whiskandwondercakes.in</p>
+          <a class="contact-card" href="mailto:whiskandwondercakesofficial@gmail.com">
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none"><path d="M3 6h18v12H3V6Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M3 6l9 7 9-7" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+            <h3>Email</h3><p>whiskandwondercakesofficial@gmail.com</p>
           </a>
           <a class="contact-card" href="https://www.instagram.com/whiskandwondercakesofficial" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="5" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.6"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor"/></svg>
-            <h4>Instagram</h4><p>@whiskandwondercakesofficial</p>
-          </a>
-          <a class="contact-card" href="https://maps.app.goo.gl/9oWqRXAPEYTbpKos5?g_st=ac" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" fill="none"><path d="M12 21s7-7.2 7-12a7 7 0 1 0-14 0c0 4.8 7 12 7 12Z" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="9" r="2.4" stroke="currentColor" stroke-width="1.6"/></svg>
-            <h4>Visit Us</h4><p>Near Concrete Plant Arla</p>
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="5" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.6"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor"/></svg>
+            <h3>Instagram</h3><p>@whiskandwondercakesofficial</p>
           </a>
           <a class="contact-card" href="https://g.page/r/CZ0mtWwT_jKaEBM/review" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8 6.8 19.5l1-5.8-4.2-4.1 5.8-.8L12 3.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
-            <h4>Review Us on Google</h4><p>Share your experience</p>
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8 6.8 19.5l1-5.8-4.2-4.1 5.8-.8L12 3.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+            <h3>Review Us on Google</h3><p>Share your celebration experience</p>
+          </a>
+          <a class="contact-card" href="https://www.whiskandwondercakes.in" target="_blank" rel="noopener">
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" stroke="currentColor" stroke-width="1.6"/></svg>
+            <h3>Website</h3><p>www.whiskandwondercakes.in</p>
           </a>
         </div>
         <div class="map-wrap reveal reveal-delay-1">
@@ -1167,7 +1221,7 @@
             <button type="button" class="map-btn active" data-view="map" aria-pressed="true">Map</button>
             <button type="button" class="map-btn" data-view="satellite" aria-pressed="false">Satellite</button>
           </div>
-          <iframe id="mapFrame" src="https://www.openstreetmap.org/export/embed.html?bbox=76.490323%2C32.077754%2C76.506323%2C32.089754&layer=mapnik&marker=32.083754%2C76.498323" data-map-src="https://www.openstreetmap.org/export/embed.html?bbox=76.490323%2C32.077754%2C76.506323%2C32.089754&layer=mapnik&marker=32.083754%2C76.498323" data-sat-src="https://maps.google.com/maps?q=32.083754,76.498323&amp;hl=en&amp;t=h&amp;z=17&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Whisk &amp; Wonder Cakes location"></iframe>
+          <iframe id="mapFrame" src="https://www.openstreetmap.org/export/embed.html?bbox=76.490323%2C32.077754%2C76.506323%2C32.089754&layer=mapnik&marker=32.083754%2C76.498323" data-map-src="https://www.openstreetmap.org/export/embed.html?bbox=76.490323%2C32.077754%2C76.506323%2C32.089754&layer=mapnik&marker=32.083754%2C76.498323" data-sat-src="https://maps.google.com/maps?q=32.083754,76.498323&amp;hl=en&amp;t=h&amp;z=17&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Whisk &amp; Wonder Cakes location near Concrete Plant Arla, Palampur"></iframe>
         </div>
       </div>
     </div>
@@ -1175,11 +1229,11 @@
 
   <div class="lightbox" id="lightbox" data-lenis-prevent role="dialog" aria-modal="true" aria-labelledby="lbTitle">
     <div class="lb-card">
-      <button class="lightbox-close" id="lightboxClose" aria-label="Close details"><svg viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-      <div class="lb-media"><img id="lightboxImg" src="" alt=""></div>
+      <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Close details"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <div class="lb-media"><img id="lightboxImg" width="800" height="800" decoding="async" src="" alt=""></div>
       <div class="lb-info">
         <span class="eyebrow" id="lbTag"></span>
-        <h3 id="lbTitle"></h3>
+        <h3 id="lbTitle">Cake details</h3>
         <p class="lb-desc" id="lbDesc"></p>
         <dl class="lb-facts">
           <div><dt>Flavour</dt><dd id="lbFlavour"></dd></div>
@@ -1200,20 +1254,20 @@
 
 <footer class="footer">
   <div class="container">
-    <div class="footer-ribbon"><img loading="lazy" width="420" height="415" src="assets/photo-01.webp" alt="Whisk & Wonder Cakes"></div>
+    <div class="footer-ribbon"><img loading="lazy" decoding="async" width="420" height="415" src="assets/photo-01.webp" alt="Whisk & Wonder Cakes"></div>
     <div class="footer-grid">
       <div>
-        <div class="footer-brand">Whisk <em>&</em> Wonder Cakes</div>
+        <div class="footer-brand">Whisk <em>&amp;</em> Wonder Cakes</div>
         <p class="footer-quote">"Every celebration deserves a cake baked with love."</p>
         <p class="footer-quote">Eggless cake bakery and party store in Arla, Palampur, Himachal Pradesh.</p>
         <div class="social-row">
-          <a href="https://www.instagram.com/whiskandwondercakesofficial" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="5" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.6"/></svg></a>
-          <a href="https://wa.me/919459755408?text=Hi%20Whisk%20%26%20Wonder%2C%20I%27d%20like%20to%20enquire%20about%2010%20km%20Delivery%20Radius" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" fill="none"><path d="M4 20l1.4-4.2A8 8 0 1 1 9 18.5L4 20Z" stroke="currentColor" stroke-width="1.6"/></svg></a>
-          <a href="mailto:whiskandwondercakesofficial@gmail.com" aria-label="Email"><svg viewBox="0 0 24 24" fill="none"><path d="M3 6h18v12H3V6Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M3 6l9 7 9-7" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></a>
+          <a href="https://www.instagram.com/whiskandwondercakesofficial" target="_blank" rel="noopener" aria-label="Instagram"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="5" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.6"/></svg></a>
+          <a href="https://wa.me/919459755408?text=Hi%20Whisk%20%26%20Wonder%2C%20I%27d%20like%20to%20order%20a%20cake" target="_blank" rel="noopener" aria-label="WhatsApp"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none"><path d="M4 20l1.4-4.2A8 8 0 1 1 9 18.5L4 20Z" stroke="currentColor" stroke-width="1.6"/></svg></a>
+          <a href="mailto:whiskandwondercakesofficial@gmail.com" aria-label="Email"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none"><path d="M3 6h18v12H3V6Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M3 6l9 7 9-7" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></a>
         </div>
       </div>
       <div>
-        <h5>Explore</h5>
+        <h2 class="footer-heading">Explore</h2>
         <ul>
           <li><a href="#founder">About Us</a></li>
           <li><a href="#cakes">Cake Collection</a></li>
@@ -1224,7 +1278,7 @@
         </ul>
       </div>
       <div>
-        <h5>Cakes</h5>
+        <h2 class="footer-heading">Cakes</h2>
         <ul>
           <li><a href="/eggless-birthday-cakes-palampur/">Birthday Cakes</a></li>
           <li><a href="/eggless-anniversary-cakes-palampur/">Anniversary Cakes</a></li>
@@ -1236,7 +1290,7 @@
         </ul>
       </div>
       <div>
-        <h5>Contact</h5>
+        <h2 class="footer-heading">Contact</h2>
         <ul>
           <li><a href="tel:+919459755408">+91 94597 55408</a></li>
           <li><a href="tel:+918219938169">+91 82199 38169</a></li>
@@ -1247,7 +1301,7 @@
       </div>
     </div>
     <div class="fssai-badge fssai-footer">
-          <img loading="lazy" src="assets/fssai-logo.webp" alt="FSSAI logo" width="86" height="34">
+          <img loading="lazy" decoding="async" src="assets/fssai-logo.webp" alt="FSSAI logo" width="86" height="34">
           <span>FSSAI Regd. No. <strong>20926004003936</strong></span>
         </div>
         <div class="footer-bottom">
@@ -1354,7 +1408,7 @@
     <div class="info-art" id="infoArt"></div>
     <div class="info-body">
       <span class="eyebrow" id="infoTag"></span>
-      <h3 id="infoTitle"></h3>
+      <h3 id="infoTitle">Product details</h3>
       <p id="infoDesc"></p>
       <ul class="info-list" id="infoList"></ul>
       <div id="infoBuy"></div>
@@ -1367,7 +1421,7 @@
   </div>
 </div>
 
-<script src="js/bundle.js?v=32" defer></script>
+<script src="js/bundle.js?v=38" defer></script>
 <div class="ping-toast" id="pingToast" role="status" aria-live="polite" data-show-samples="false" hidden>
   <span class="ping-ico" aria-hidden="true"></span>
   <p class="ping-text" id="pingText"></p>
