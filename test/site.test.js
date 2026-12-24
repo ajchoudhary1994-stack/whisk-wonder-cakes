@@ -53,10 +53,27 @@ for (const page of pages) {
 
 // 6b. Link previews: og:image points at a real 1200x630 file on the site
 {
-  const { execFileSync } = require("child_process");
+  const jpegSize = (buf) => {
+    assert.ok(buf.length > 4 && buf[0] === 0xff && buf[1] === 0xd8, "og-image.jpg is not a valid JPEG");
+    let i = 2;
+    while (i < buf.length) {
+      while (i < buf.length && buf[i] !== 0xff) i++;
+      while (i < buf.length && buf[i] === 0xff) i++;
+      if (i >= buf.length) break;
+      const marker = buf[i++];
+      if (marker === 0xd9 || marker === 0xda) break;
+      if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd8)) continue;
+      const len = buf.readUInt16BE(i);
+      if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc) {
+        return [buf.readUInt16BE(i + 5), buf.readUInt16BE(i + 3)];
+      }
+      i += len;
+    }
+    throw new Error("Could not read JPEG dimensions from og-image.jpg");
+  };
   const imgPath = path.join(SITE, "og-image.jpg");
   assert.ok(fs.existsSync(imgPath), "og-image.jpg missing");
-  const size = execFileSync("python3", ["-c", "from PIL import Image; print(*Image.open('" + imgPath + "').size)"]).toString().trim().split(" ").map(Number);
+  const size = jpegSize(fs.readFileSync(imgPath));
   assert.deepStrictEqual(size, [1200, 630], "og-image must be 1200x630");
   for (const page of pages) {
     const h = read(page);
