@@ -20,15 +20,15 @@
 }
 .party3d {
   display: block; width: 100%; height: clamp(260px, 38vw, 420px);
-  cursor: grab; touch-action: pan-y; outline: none; opacity: 0;
+  cursor: grab; touch-action: pan-y; opacity: 0;
   transition: opacity 1.2s var(--ease);
 }
 .party3d.is-live { opacity: 1; }
 .party3d:active { cursor: grabbing; }
-.party3d:focus-visible { box-shadow: inset 0 0 0 2px var(--gold); }
+.party3d:focus-visible { outline: 3px solid var(--focus-ring-dark, #4B2E2B); outline-offset: 2px; box-shadow: 0 0 0 2px var(--focus-ring-light, #FFFDF8); }
 .party-stage-hint {
   position: absolute; left: 0; right: 0; bottom: .9rem; text-align: center; margin: 0;
-  font-size: .74rem; letter-spacing: .12em; text-transform: uppercase; color: rgba(75,46,43,.55); pointer-events: none;
+  font-size: .74rem; letter-spacing: .12em; text-transform: uppercase; color: rgba(75,46,43,.85); pointer-events: none;
 }
 @media (prefers-reduced-motion: reduce) { .party3d { transition: none; } }
 
