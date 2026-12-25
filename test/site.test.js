@@ -51,28 +51,37 @@ for (const page of pages) {
   ok(`${page}: no inline script, style, handler, javascript: URL, or base64 image; all local files exist (${refs.length} refs)`);
 }
 
-// 6b. Link previews: og:image points at a real 1200x630 file on the site
-{
-  const jpegSize = (buf) => {
-    if (buf[0] !== 0xff || buf[1] !== 0xd8) throw new Error("og-image.jpg is not a valid JPEG");
-    let i = 2;
-    while (i + 3 < buf.length) {
-      if (buf[i] !== 0xff) { i++; continue; }
-      while (i < buf.length && buf[i] === 0xff) i++;
-      const marker = buf[i++];
-      if (marker === 0xd9 || marker === 0xda) break;
-      if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) continue;
-      const len = buf.readUInt16BE(i);
-      if ((marker >= 0xc0 && marker <= 0xc3) || (marker >= 0xc5 && marker <= 0xc7) || (marker >= 0xc9 && marker <= 0xcb) || (marker >= 0xcd && marker <= 0xcf)) {
-        return [buf.readUInt16BE(i + 5), buf.readUInt16BE(i + 3)];
-      }
-      i += len;
+// 6b. Link previews: og:image points at a real 1200x630 file on the site (pure Node.js JPEG SOF parser)
+function jpegSize(filePath) {
+  const buf = fs.readFileSync(filePath);
+  if (buf.length < 4 || buf[0] !== 0xff || buf[1] !== 0xd8) {
+    throw new Error("Not a valid JPEG: " + filePath);
+  }
+  let offset = 2;
+  while (offset + 4 <= buf.length) {
+    if (buf[offset] !== 0xff) { offset++; continue; }
+    while (offset < buf.length && buf[offset] === 0xff) offset++;
+    if (offset >= buf.length) break;
+    const marker = buf[offset++];
+    if (marker === 0xd9 || marker === 0xda) break; // EOI or SOS
+    if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) continue; // standalone
+    if (offset + 2 > buf.length) break;
+    const segLen = buf.readUInt16BE(offset);
+    const isSof = (marker >= 0xc0 && marker <= 0xc3) || (marker >= 0xc5 && marker <= 0xc7) || (marker >= 0xc9 && marker <= 0xcb) || (marker >= 0xcd && marker <= 0xcf);
+    if (isSof && offset + 7 < buf.length) {
+      const height = buf.readUInt16BE(offset + 3);
+      const width = buf.readUInt16BE(offset + 5);
+      return [width, height];
     }
-    throw new Error("og-image.jpg has no JPEG SOF marker");
-  };
+    offset += segLen;
+  }
+  throw new Error("Could not find JPEG SOF marker in " + filePath);
+}
+
+{
   const imgPath = path.join(SITE, "og-image.jpg");
   assert.ok(fs.existsSync(imgPath), "og-image.jpg missing");
-  const size = jpegSize(fs.readFileSync(imgPath));
+  const size = jpegSize(imgPath);
   assert.deepStrictEqual(size, [1200, 630], "og-image must be 1200x630");
   for (const page of pages) {
     const h = read(page);
@@ -80,7 +89,7 @@ for (const page of pages) {
     assert.ok(ogImg, page + ": og:image missing");
     assert.ok(ogImg[1].endsWith("/og-image.jpg"), page + ": og:image must point at og-image.jpg");
   }
-  ok("Open Graph: og-image.jpg is 1200x630 and both pages point to it");
+  ok("Open Graph: og-image.jpg is 1200x630 (pure Node.js parser) and both pages point to it");
 }
 
 // 6c. terms.html and 404.html are served under the same strict CSP, so they must not use inline styles or scripts either
@@ -249,6 +258,38 @@ ok("no base64 images in JavaScript");
   assert.ok(js.indexOf("var waWin = window.open") < js.indexOf("var gWin = "), "WhatsApp tab is opened before the Google tab");
   assert.ok(/if \(gWin\) \{ gWin\.close\(\)/.test(js), "Google tab closes if the submit fails");
   ok("Google review: in form button and best effort tab on submit");
+}
+
+// Phase 4: Promotional, campaign & Instagram hub pages + CSP-safe social sharing
+{
+  const promoSlugs = [
+    "strawberry-cake-palampur",
+    "chocolate-cake-palampur",
+    "birthday-cake-campaign-palampur",
+    "anniversary-cake-campaign-palampur",
+    "festival-cakes-palampur",
+    "instagram"
+  ];
+  assert.ok(fs.existsSync(path.join(SITE, "css/promo.css")), "css/promo.css missing");
+  assert.ok(fs.existsSync(path.join(SITE, "js/share.js")), "js/share.js missing");
+  const shareJs = read("js/share.js");
+  assert.strictEqual((shareJs.match(/data:image\//g) || []).length, 0, "base64 image in share.js");
+  for (const slug of promoSlugs) {
+    const html = read(slug + "/index.html");
+    for (const meta of ['property="og:title"', 'property="og:description"', 'property="og:url"', 'property="og:type"', 'property="og:image"', 'property="og:locale" content="en_IN"', 'property="og:site_name"', 'name="twitter:card" content="summary_large_image"', 'name="twitter:title"', 'name="twitter:description"', 'name="twitter:image"']) {
+      assert.ok(html.includes(meta), slug + ": missing meta " + meta);
+    }
+    assert.ok(html.includes('href="/css/promo.css"'), slug + ": missing /css/promo.css");
+    assert.ok(html.includes('src="/js/share.js"'), slug + ": missing /js/share.js");
+    assert.ok(html.includes("data-share-bar"), slug + ": missing share bar");
+    assert.strictEqual((html.match(/<style\b/g) || []).length, 0, slug + ": <style> block found");
+    assert.ok(!/javascript:/i.test(html), slug + ": javascript: URL found");
+    assert.strictEqual((html.match(/data:image\//g) || []).length, 0, slug + ": base64 image found");
+    for (const img of html.matchAll(/<img\b[^>]*>/g)) {
+      assert.ok(/\bwidth="\d+"/.test(img[0]) && /\bheight="\d+"/.test(img[0]), slug + ": img missing width/height: " + img[0]);
+    }
+  }
+  ok("Phase 4: all 6 promo/campaign/Instagram pages have OG+Twitter metadata, promo.css, share.js, explicit image dimensions, and strict CSP safety");
 }
 
 console.log(`\nAll ${pass} site checks passed.`);
