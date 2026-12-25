@@ -53,27 +53,26 @@ for (const page of pages) {
 
 // 6b. Link previews: og:image points at a real 1200x630 file on the site
 {
+  const jpegSize = (buf) => {
+    if (buf[0] !== 0xff || buf[1] !== 0xd8) throw new Error("og-image.jpg is not a valid JPEG");
+    let i = 2;
+    while (i + 3 < buf.length) {
+      if (buf[i] !== 0xff) { i++; continue; }
+      while (i < buf.length && buf[i] === 0xff) i++;
+      const marker = buf[i++];
+      if (marker === 0xd9 || marker === 0xda) break;
+      if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) continue;
+      const len = buf.readUInt16BE(i);
+      if ((marker >= 0xc0 && marker <= 0xc3) || (marker >= 0xc5 && marker <= 0xc7) || (marker >= 0xc9 && marker <= 0xcb) || (marker >= 0xcd && marker <= 0xcf)) {
+        return [buf.readUInt16BE(i + 5), buf.readUInt16BE(i + 3)];
+      }
+      i += len;
+    }
+    throw new Error("og-image.jpg has no JPEG SOF marker");
+  };
   const imgPath = path.join(SITE, "og-image.jpg");
   assert.ok(fs.existsSync(imgPath), "og-image.jpg missing");
-  const buf = fs.readFileSync(imgPath);
-  assert.ok(buf.length >= 4 && buf[0] === 0xff && buf[1] === 0xd8, "og-image.jpg is not a valid JPEG");
-  let size = null;
-  for (let i = 2; i < buf.length - 1;) {
-    if (buf[i] !== 0xff) { i++; continue; }
-    while (i < buf.length && buf[i] === 0xff) i++;
-    if (i >= buf.length) break;
-    const marker = buf[i++];
-    if (marker === 0xd9 || marker === 0xda) break;
-    if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) continue;
-    if (i + 2 > buf.length) break;
-    const len = buf.readUInt16BE(i);
-    if (len < 2 || i + len > buf.length) break;
-    if (len >= 7 && marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc) {
-      size = [buf.readUInt16BE(i + 5), buf.readUInt16BE(i + 3)];
-      break;
-    }
-    i += len;
-  }
+  const size = jpegSize(fs.readFileSync(imgPath));
   assert.deepStrictEqual(size, [1200, 630], "og-image must be 1200x630");
   for (const page of pages) {
     const h = read(page);
