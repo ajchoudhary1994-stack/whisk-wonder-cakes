@@ -243,6 +243,7 @@
 }
 </script>
 <link rel="stylesheet" href="css/bundle.css?v=32">
+<link rel="stylesheet" href="css/conversion.css?v=38">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -359,6 +360,22 @@
     "@type": "Answer",
     "text": "You can place an order on this website at any time, day or night. We work from 9:00 AM to 9:00 PM, so orders placed outside these hours are confirmed and baked from 9:00 AM onwards. For early morning delivery, order the day before."
    }
+  },
+  {
+   "@type": "Question",
+   "name": "What are the delivery charges, and is self-pickup available?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Home delivery within 10 km of our kitchen in Arla, Palampur is ₹20 for the first 1 km and ₹10 for each additional km (for example, 5 km is ₹60 and 10 km is ₹110). Beyond 10 km, we confirm the delivery charge with you on WhatsApp before baking. Self-pickup from our kitchen near Concrete Plant Arla is always free."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "How much advance notice do you need, and what is your cancellation policy?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "For standard menu cakes, please allow 6 to 12 hours after confirmation. For custom theme, tiered or wedding cakes, we recommend ordering 1 to 2 days in advance. Because every cake is baked fresh only after your order is confirmed, please message us on WhatsApp as early as possible if you need to reschedule or cancel before baking starts."
+   }
   }
  ]
 }
@@ -433,7 +450,9 @@
       </h1>
       <p class="hero-sub">Baked in a clean home kitchen, only after you order. Real butter, fresh cream and couverture chocolate, 100% eggless, soft in the first bite, and delivered within 6 to 12 hours. No frozen stock. No old shelves.</p>
       <div class="hero-actions">
-        <a class="btn btn-gold js-contact" data-contact="wa" href="https://wa.me/919459755408?text=Hi%20Whisk%20%26%20Wonder%2C%20I%27d%20like%20to%20order%20a%20cake" target="_blank" rel="noopener">Order on WhatsApp<span class="seal"></span></a>
+        <a class="btn btn-gold js-contact" data-contact="wa" data-msg="Hi Whisk &amp; Wonder Cakes! I would like to order an eggless cake.&#10;Flavour: &#10;Weight (1 lb / 2 lb / 3 lb): &#10;Occasion: &#10;Date &amp; Time: &#10;Delivery / Pickup: " href="https://wa.me/919459755408?text=Hi%20Whisk%20%26%20Wonder%20Cakes%2C%20I%27d%20like%20to%20order%20an%20eggless%20cake" target="_blank" rel="noopener">Order on WhatsApp<span class="seal"></span></a>
+        <a class="btn btn-hero-secondary" href="#shop">Order Now</a>
+        <a class="btn btn-hero-secondary" href="#custom-cake">Custom Cake Enquiry</a>
       </div>
       <div class="hero-badges">
         <span><svg viewBox="0 0 24 24" fill="none"><path d="M4 12l5 5L20 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>100% Eggless</span>
@@ -558,7 +577,55 @@
       </div>
       <div class="shop-grid" id="shopGrid"></div>
       <p class="shop-note">Eggless cake prices per 1 lb (500 g): Pineapple and Vanilla ₹375, Strawberry and Butterscotch ₹425, Black Forest ₹525, Red Velvet ₹575. Larger weights cost proportionally more, up to 10 lb.</p>
-      <p class="shop-note">Need a custom design, theme or a different weight? Add what you like to the cart and mention it in “Message on cake / Notes” at checkout. Delivery charges, if any, are confirmed on WhatsApp.</p>
+      <p class="shop-note">Need a custom design, theme or a different weight? Add what you like to the cart and mention it in “Message on cake / Notes” at checkout, or use our <a href="#custom-cake">Custom Cake Enquiry</a> form below. Delivery charges, if any, are confirmed on WhatsApp.</p>
+      <div class="quick-enq reveal" id="quick-enquiry" aria-labelledby="qeTitle">
+        <div class="quick-enq-head">
+          <div>
+            <span class="eyebrow">1-Tap WhatsApp Enquiry</span>
+            <h3 id="qeTitle">Quick cake enquiry on WhatsApp</h3>
+          </div>
+          <p>Pick your flavour, weight, date and delivery or pickup to send a ready-to-confirm message directly to our kitchen.</p>
+        </div>
+        <form id="quickEnquiryForm" novalidate>
+          <div class="qe-grid">
+            <div class="qe-field">
+              <label for="qeFlavour">Cake Flavour</label>
+              <select id="qeFlavour" name="flavour" required>
+                <option value="Pineapple (₹375/lb)">Pineapple (₹375/lb)</option>
+                <option value="Vanilla (₹375/lb)">Vanilla (₹375/lb)</option>
+                <option value="Strawberry (₹425/lb)">Strawberry (₹425/lb)</option>
+                <option value="Butterscotch (₹425/lb)">Butterscotch (₹425/lb)</option>
+                <option value="Black Forest (₹525/lb)">Black Forest (₹525/lb)</option>
+                <option value="Red Velvet (₹575/lb)">Red Velvet (₹575/lb)</option>
+              </select>
+            </div>
+            <div class="qe-field">
+              <label for="qeWeight">Weight</label>
+              <select id="qeWeight" name="weight" required>
+                <option value="1 lb (500 g)">1 lb (500 g)</option>
+                <option value="2 lb (1 kg)">2 lb (1 kg)</option>
+                <option value="3 lb+ (1.5 kg or larger)">3 lb+ (1.5 kg or larger)</option>
+              </select>
+            </div>
+            <div class="qe-field">
+              <label for="qeDate">Preferred Date</label>
+              <input type="date" id="qeDate" name="date" required>
+            </div>
+            <div class="qe-field">
+              <label for="qeMode">Delivery or Pickup</label>
+              <select id="qeMode" name="mode" required>
+                <option value="Home delivery (Arla / Palampur within 10 km)">Home delivery (within 10 km)</option>
+                <option value="Self-pickup (Near Concrete Plant Arla)">Self-pickup (Arla, Free)</option>
+              </select>
+            </div>
+          </div>
+          <p class="qe-err" id="qeErr" role="alert" hidden></p>
+          <div class="qe-actions">
+            <button type="submit" class="btn btn-gold">Order on WhatsApp (+91 94597 55408)</button>
+            <button type="button" class="btn btn-soft-outline" id="qeAltWa">Alternate WhatsApp (+91 82199 38169)</button>
+          </div>
+        </form>
+      </div>
     </div>
   </section>
 
@@ -577,7 +644,7 @@
       <div class="party-list-wrap" id="partyItems" hidden>
         <div class="pl-search"><input type="search" id="partySearch" placeholder="Search party items, e.g. balloons, candles" aria-label="Search party items"></div>
         <ul class="party-list" id="partyList">
-          <li class="pl-item"><button type="button" class="pl-row" data-search="metallic balloons shiny gold, rose-gold and silver latex balloons for a glamorous look." data-title="Metallic Balloons" data-desc="Shiny gold, rose-gold and silver latex balloons for a glamorous look." data-img="assets/party/metallic-balloons.webp" data-wa="https://wa.me/919459755408?text=Hi%20Whisk%20%26%20Wonder%2C%20I%27d%20like%20to%20enquire%20about%201000%2B%20Happy%20Customers"><span class="pl-info"><strong>Metallic Balloons</strong><span class="pl-sub">Shiny gold, rose gold and silver latex balloons for a glamorous look.</span></span><span class="pl-chev" aria-hidden="true">&rsaquo;</span></button></li>
+          <li class="pl-item"><button type="button" class="pl-row" data-search="metallic balloons shiny gold, rose-gold and silver latex balloons for a glamorous look." data-title="Metallic Balloons" data-desc="Shiny gold, rose-gold and silver latex balloons for a glamorous look." data-img="assets/party/metallic-balloons.webp" data-wa="https://wa.me/919459755408?text=Hi%20Whisk%20%26%20Wonder%2C%20I%27d%20like%20to%20enquire%20about%20Metallic%20Balloons"><span class="pl-info"><strong>Metallic Balloons</strong><span class="pl-sub">Shiny gold, rose gold and silver latex balloons for a glamorous look.</span></span><span class="pl-chev" aria-hidden="true">&rsaquo;</span></button></li>
           <li class="pl-item"><button type="button" class="pl-row" data-search="foil animal balloons giant jungle-animal foil balloons: giraffe, lion, elephant, zebra, monkey and cheetah." data-title="Foil Animal Balloons" data-desc="Giant jungle-animal foil balloons: giraffe, lion, elephant, zebra, monkey and cheetah." data-img="assets/party/foil-animal-balloons.webp" data-wa="https://wa.me/919459755408?text=Hi%20Whisk%20%26%20Wonder%2C%20I%27d%20like%20to%20enquire%20about%20Foil%20Animal%20Balloons"><span class="pl-info"><strong>Foil Animal Balloons</strong><span class="pl-sub">Giant jungle animal foil balloons: giraffe, lion, elephant, zebra, monkey and cheetah.</span></span><span class="pl-chev" aria-hidden="true">&rsaquo;</span></button></li>
           <li class="pl-item"><button type="button" class="pl-row" data-search="silver star foil balloons silver foil star balloons to frame your backdrop or ceiling." data-title="Silver Star Foil Balloons" data-desc="Silver foil star balloons to frame your backdrop or ceiling." data-img="assets/party/star-foil-balloons.webp" data-wa="https://wa.me/919459755408?text=Hi%20Whisk%20%26%20Wonder%2C%20I%27d%20like%20to%20enquire%20about%20Silver%20Star%20Foil%20Balloons"><span class="pl-info"><strong>Silver Star Foil Balloons</strong><span class="pl-sub">Silver foil star balloons to frame your backdrop or ceiling.</span></span><span class="pl-chev" aria-hidden="true">&rsaquo;</span></button></li>
           <li class="pl-item"><button type="button" class="pl-row" data-search="champagne bottle &amp;amp; glass foil balloons champagne bottle and glass foil balloons for a celebration photo moment." data-title="Champagne Bottle &amp; Glass Foil Balloons" data-desc="Champagne bottle and glass foil balloons for a celebration photo moment." data-img="assets/party/champagne-foil-balloons.webp" data-wa="https://wa.me/919459755408?text=Hi%20Whisk%20%26%20Wonder%2C%20I%27d%20like%20to%20enquire%20about%20Champagne%20Bottle%20%26amp%3B%20Glass%20Foil%20Balloons"><span class="pl-info"><strong>Champagne Bottle &amp; Glass Foil Balloons</strong><span class="pl-sub">Champagne bottle and glass foil balloons for a celebration photo moment.</span></span><span class="pl-chev" aria-hidden="true">&rsaquo;</span></button></li>
@@ -661,11 +728,97 @@
       <div class="gallery-cta reveal reveal-delay-2">
           <span class="st-10 eyebrow">Made For You</span>
           <h3 id="mfyTitle">Have a design in mind?</h3>
-          <p>Share a reference photo or theme and we’ll recreate it in fondant, buttercream or a semi naked finish.</p>
+          <p>Share a reference photo or theme and we’ll recreate it in fondant, buttercream or a semi naked finish — 100% eggless and baked fresh after confirmation.</p>
           <div class="gc-actions">
-            <a class="btn btn-gold js-contact" data-contact="wa" data-msg="Hi Whisk &amp; Wonder, I want a custom design cake" href="https://wa.me/919459755408">Custom Design Chat</a>
+            <a class="btn btn-gold" href="#custom-cake">Fill Custom Cake Enquiry</a>
+            <a class="btn btn-hero-secondary js-contact" data-contact="wa" data-msg="Hi Whisk &amp; Wonder Cakes, I want to enquire about a custom design eggless cake." href="https://wa.me/919459755408?text=Hi%20Whisk%20%26%20Wonder%20Cakes%2C%20I%20want%20to%20enquire%20about%20a%20custom%20design%20eggless%20cake." target="_blank" rel="noopener">Quick WhatsApp Chat</a>
           </div>
+      </div>
+
+      <div class="custom-cake-wrap reveal" id="custom-cake" aria-labelledby="ccTitle">
+        <div class="cc-head">
+          <span class="eyebrow">Custom Cake Enquiry</span>
+          <h3 id="ccTitle">Design your custom eggless cake</h3>
+          <p>Select your occasion, base flavour, weight and timing below. We will open WhatsApp with your structured enquiry ready to send — nothing is stored on any server.</p>
         </div>
+        <form id="customCakeForm" novalidate>
+          <div class="cc-grid">
+            <div class="cc-field">
+              <label for="ccOccasion">Occasion *</label>
+              <select id="ccOccasion" name="occasion" required>
+                <option value="">Select occasion</option>
+                <option value="Birthday">Birthday</option>
+                <option value="Anniversary">Anniversary</option>
+                <option value="Wedding">Wedding</option>
+                <option value="Kids Theme">Kids Theme</option>
+                <option value="Baby Shower">Baby Shower</option>
+                <option value="Festival">Festival</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="cc-field">
+              <label for="ccFlavour">Base Flavour *</label>
+              <select id="ccFlavour" name="flavour" required>
+                <option value="">Select flavour</option>
+                <option value="Pineapple (₹375/lb)">Pineapple (₹375/lb)</option>
+                <option value="Vanilla (₹375/lb)">Vanilla (₹375/lb)</option>
+                <option value="Strawberry (₹425/lb)">Strawberry (₹425/lb)</option>
+                <option value="Butterscotch (₹425/lb)">Butterscotch (₹425/lb)</option>
+                <option value="Black Forest (₹525/lb)">Black Forest (₹525/lb)</option>
+                <option value="Red Velvet (₹575/lb)">Red Velvet (₹575/lb)</option>
+                <option value="Discuss on WhatsApp">Discuss on WhatsApp</option>
+              </select>
+            </div>
+            <div class="cc-field">
+              <label for="ccWeight">Weight / Size *</label>
+              <select id="ccWeight" name="weight" required>
+                <option value="">Select weight</option>
+                <option value="1 lb (500 g)">1 lb (500 g)</option>
+                <option value="2 lb (1 kg)">2 lb (1 kg)</option>
+                <option value="3 lb (1.5 kg)">3 lb (1.5 kg)</option>
+                <option value="Multi-tier / Custom">Multi-tier / Custom</option>
+              </select>
+            </div>
+            <div class="cc-field">
+              <label for="ccMessage">Message on Cake (optional)</label>
+              <input type="text" id="ccMessage" name="message" maxlength="80" placeholder="e.g. Happy Birthday Aarav">
+            </div>
+            <div class="cc-field">
+              <label for="ccDate">Preferred Date *</label>
+              <input type="date" id="ccDate" name="date" required>
+            </div>
+            <div class="cc-field">
+              <label for="ccSlot">Preferred Time Slot</label>
+              <select id="ccSlot" name="slot">
+                <option value="9 AM to 12 PM">9 AM to 12 PM</option>
+                <option value="12 PM to 4 PM">12 PM to 4 PM</option>
+                <option value="4 PM to 8 PM">4 PM to 8 PM</option>
+                <option value="Flexible">Flexible</option>
+              </select>
+            </div>
+            <div class="cc-field cc-full">
+              <label for="ccMode">Delivery or Self-Pickup *</label>
+              <select id="ccMode" name="mode" required>
+                <option value="Home delivery (Arla / Palampur within 10 km)">Home delivery — Arla / Palampur (within 10 km; ₹20 first km + ₹10/km)</option>
+                <option value="Self-pickup (Near Concrete Plant Arla, Free)">Self-pickup — Near Concrete Plant Arla, Palampur (Free)</option>
+              </select>
+            </div>
+            <div class="cc-field cc-full">
+              <label for="ccNotes">Design Notes &amp; Theme Details (optional)</label>
+              <textarea id="ccNotes" name="notes" maxlength="400" placeholder="Describe colours, theme, character, floral style, fondant or buttercream finish..."></textarea>
+              <span class="cc-photo-note">Tip: Have a reference photo? You can attach it directly in WhatsApp as soon as your message opens.</span>
+            </div>
+          </div>
+          <p class="cc-err" id="ccErr" role="alert" hidden></p>
+          <p class="cc-status" id="ccStatus" role="status" aria-live="polite" hidden></p>
+          <div class="cc-actions">
+            <button type="submit" class="btn btn-gold" id="ccSubmitBtn">Send Custom Cake Enquiry on WhatsApp</button>
+            <button type="button" class="btn btn-soft-outline" id="ccCopyBtn">Copy Message</button>
+            <button type="button" class="btn btn-soft-outline" id="ccAltBtn">WhatsApp Alternate (+91 82199 38169)</button>
+          </div>
+          <p class="cc-alt-note">Primary WhatsApp: <a href="https://wa.me/919459755408" target="_blank" rel="noopener">+91 94597 55408</a> &middot; Alternate: <a href="https://wa.me/918219938169" target="_blank" rel="noopener">+91 82199 38169</a></p>
+        </form>
+      </div>
     </div>
   </section>
 
@@ -927,12 +1080,99 @@
     </div>
   </section>
 
+  <section class="fssai-sec" id="fssai" aria-labelledby="fssaiTitle">
+    <div class="container">
+      <div class="fssai-card reveal">
+        <div class="fssai-badge-box">
+          <span class="fssai-icon-ring">
+            <img src="assets/fssai-icon.webp" alt="Official FSSAI Food Safety logo" width="68" height="68" loading="lazy">
+          </span>
+          <span class="fssai-label">FSSAI Registered Kitchen</span>
+          <span class="fssai-reg-pill">Reg. No. 20926004003936</span>
+          <p class="fssai-loc">Food Safety &amp; Standards Authority of India<br>Near Concrete Plant Arla, Palampur, HP 176102</p>
+        </div>
+        <div class="fssai-copy">
+          <span class="eyebrow">Food Safety &amp; Hygiene</span>
+          <h2 id="fssaiTitle">Clean home kitchen standards you can trust</h2>
+          <p class="fssai-lead">Every Whisk &amp; Wonder cake is prepared in our FSSAI-registered home kitchen in Arla, Palampur — freshly baked in small batches only after your order is confirmed.</p>
+          <div class="fssai-pillars">
+            <div class="fssai-pillar">
+              <h3>100% Eggless Kitchen</h3>
+              <p>Every sponge, frosting and dessert is completely egg-free, crafted in a dedicated vegetarian home kitchen.</p>
+            </div>
+            <div class="fssai-pillar">
+              <h3>Baked Fresh After Order</h3>
+              <p>Zero frozen stock and zero pre-made shelf cakes. Batter is mixed only after your order is confirmed.</p>
+            </div>
+            <div class="fssai-pillar">
+              <h3>Quality Ingredients</h3>
+              <p>Real butter, fresh cream and couverture chocolate — honest ingredients with transparent per-pound pricing.</p>
+            </div>
+            <div class="fssai-pillar">
+              <h3>Transparent Local Bakery</h3>
+              <p>Registered under FSSAI Reg. No. 20926004003936, serving families across Arla and Palampur with care.</p>
+            </div>
+          </div>
+          <div class="fssai-actions">
+            <a class="btn btn-gold" href="#shop">Order Now</a>
+            <a class="btn btn-soft-outline js-contact" data-contact="wa" data-msg="Hi Whisk &amp; Wonder Cakes! I would like to order a freshly baked 100% eggless cake." href="https://wa.me/919459755408?text=Hi%20Whisk%20%26%20Wonder%20Cakes%2C%20I%27d%20like%20to%20order%20a%20freshly%20baked%20100%25%20eggless%20cake." target="_blank" rel="noopener">Order on WhatsApp</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="reviews-sec" id="reviews" aria-labelledby="reviewsTitle">
+    <div class="container">
+      <div class="reviews-shell reveal">
+        <div class="reviews-top">
+          <div>
+            <span class="eyebrow">Verified Google Reviews</span>
+            <h2 id="reviewsTitle">Trusted by families across Palampur &amp; Arla</h2>
+            <p class="reviews-sub">We do not publish made-up testimonials. Read genuine, unedited customer reviews directly on our verified Google Maps profile before you order.</p>
+            <div class="reviews-facts">
+              <div class="rf-card">
+                <strong>1,000+ Customers</strong>
+                <span>Loved by 1,000+ customers across Palampur, Arla &amp; nearby areas.</span>
+              </div>
+              <div class="rf-card">
+                <strong>3+ Years</strong>
+                <span>3+ years of baking excellence, crafting handcrafted cakes one order at a time.</span>
+              </div>
+              <div class="rf-card">
+                <strong>100% Eggless</strong>
+                <span>Baked fresh after order confirmation — no frozen stock, ever.</span>
+              </div>
+            </div>
+          </div>
+          <div class="reviews-cta-box">
+            <h3>Read or share a real Google review</h3>
+            <p>Want to see real customer photos and experiences? Visit our Google Maps listing, or share your own honest review after your celebration.</p>
+            <div class="reviews-actions">
+              <a class="btn btn-dark" href="https://maps.app.goo.gl/9oWqRXAPEYTbpKos5" target="_blank" rel="noopener">Read Real Reviews on Google Maps</a>
+              <a class="btn btn-gold" href="https://g.page/r/CZ0mtWwT_jKaEBM/review" target="_blank" rel="noopener">Leave Us a Google Review</a>
+            </div>
+            <p class="reviews-transparency">Google reviews are completely optional and independent — they help local families in Palampur discover our home bakery.</p>
+          </div>
+        </div>
+        <!-- OWNER NOTE: If you want to showcase verbatim real customer reviews copied directly from your Google Maps profile (https://maps.app.goo.gl/9oWqRXAPEYTbpKos5), add verified quotes here with the reviewer's public Google name and date. Never add fabricated quotes or ratings. -->
+      </div>
+    </div>
+  </section>
+
   <section class="faq" id="faq">
     <div class="container">
       <div class="section-head center reveal">
         <span class="eyebrow">Good To Know</span>
         <h2 class="section-title">Frequently asked questions</h2>
         <svg class="ribbon-underline" viewBox="0 0 96 14"><path d="M2 8c14-10 20 6 34-2s20 6 34-2s20 6 24 0" /></svg>
+      </div>
+      <div class="trust-strip reveal" aria-label="Key bakery promises">
+        <span class="trust-pill">100% Eggless</span>
+        <span class="trust-pill">FSSAI Reg. No. 20926004003936</span>
+        <span class="trust-pill">Baked Fresh After Order</span>
+        <span class="trust-pill">6–12 Hr Delivery (Within 10 km)</span>
+        <span class="trust-pill">Transparent Pricing: ₹375–₹575 / lb</span>
       </div>
       <div class="faq-list reveal">
         <div class="faq-item open">
@@ -990,6 +1230,14 @@
         <div class="faq-item">
           <button class="faq-q" aria-expanded="false">What are your working hours, and can I order at night?<span class="faq-icon"></span></button>
           <div class="faq-a"><p>You can place an order on this website at any time, day or night. We work from 9:00 AM to 9:00 PM, so orders placed outside these hours are confirmed and baked from 9:00 AM onwards. For early morning delivery, order the day before.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false">What are the delivery charges, and is self-pickup available?<span class="faq-icon"></span></button>
+          <div class="faq-a"><p>Home delivery within 10 km of our kitchen in Arla, Palampur is ₹20 for the first 1 km and ₹10 for each additional km (for example, 5 km is ₹60 and 10 km is ₹110). Beyond 10 km, we confirm the delivery charge with you on WhatsApp before baking. Self-pickup from our kitchen near Concrete Plant Arla is always free.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" aria-expanded="false">How much advance notice do you need, and what is your cancellation policy?<span class="faq-icon"></span></button>
+          <div class="faq-a"><p>For standard menu cakes, please allow 6 to 12 hours after confirmation. For custom theme, tiered or wedding cakes, we recommend ordering 1 to 2 days in advance. Because every cake is baked fresh only after your order is confirmed, please message us on WhatsApp as early as possible if you need to reschedule or cancel before baking starts.</p></div>
         </div>
       </div>
     </div>
@@ -1190,7 +1438,7 @@
         <p class="lb-note">Every cake is handcrafted fresh for you, so small variations in design and colour may occur. Custom designs welcome.</p>
         <div class="lb-actions">
           <button class="btn btn-gold" type="button" id="lbAdd">Add to Cart</button>
-          <a class="btn btn-dark js-contact" id="lbOrder" data-contact="wa" href="https://wa.me/919459755408?text=Hi%20Whisk%20%26%20Wonder%2C%20I%27d%20like%20to%20enquire%20about%2010%20km%20Delivery%20Radius" target="_blank" rel="noopener">Ask on WhatsApp</a>
+          <a class="btn btn-dark js-contact" id="lbOrder" data-contact="wa" href="https://wa.me/919459755408?text=Hi%20Whisk%20%26%20Wonder%20Cakes%2C%20I%27d%20like%20to%20order%20a%20cake" target="_blank" rel="noopener">Order on WhatsApp</a>
           <a class="btn btn-dark js-contact" data-contact="call" href="tel:+919459755408">Call Now</a>
         </div>
       </div>
@@ -1208,7 +1456,7 @@
         <p class="footer-quote">Eggless cake bakery and party store in Arla, Palampur, Himachal Pradesh.</p>
         <div class="social-row">
           <a href="https://www.instagram.com/whiskandwondercakesofficial" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="5" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.6"/></svg></a>
-          <a href="https://wa.me/919459755408?text=Hi%20Whisk%20%26%20Wonder%2C%20I%27d%20like%20to%20enquire%20about%2010%20km%20Delivery%20Radius" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" fill="none"><path d="M4 20l1.4-4.2A8 8 0 1 1 9 18.5L4 20Z" stroke="currentColor" stroke-width="1.6"/></svg></a>
+          <a href="https://wa.me/919459755408?text=Hi%20Whisk%20%26%20Wonder%20Cakes%2C%20I%27d%20like%20to%20order%20an%20eggless%20cake" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" fill="none"><path d="M4 20l1.4-4.2A8 8 0 1 1 9 18.5L4 20Z" stroke="currentColor" stroke-width="1.6"/></svg></a>
           <a href="mailto:whiskandwondercakesofficial@gmail.com" aria-label="Email"><svg viewBox="0 0 24 24" fill="none"><path d="M3 6h18v12H3V6Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M3 6l9 7 9-7" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></a>
         </div>
       </div>
@@ -1368,6 +1616,11 @@
 </div>
 
 <script src="js/bundle.js?v=32" defer></script>
+<script src="js/conversion.js?v=38" defer></script>
+<nav class="mobile-action-bar" id="mobileActionBar" aria-label="Quick order actions" aria-hidden="true">
+  <a class="mab-btn mab-order" href="#shop">Order Now</a>
+  <a class="mab-btn mab-wa js-contact" data-contact="wa" data-msg="Hi Whisk &amp; Wonder Cakes! I would like to order an eggless cake.&#10;Flavour: &#10;Weight: &#10;Occasion: &#10;Date &amp; Time: &#10;Delivery / Pickup: " href="https://wa.me/919459755408?text=Hi%20Whisk%20%26%20Wonder%20Cakes%2C%20I%27d%20like%20to%20order%20an%20eggless%20cake" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20l1.4-4.2A8 8 0 1 1 9 18.5L4 20Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>WhatsApp</span></a>
+</nav>
 <div class="ping-toast" id="pingToast" role="status" aria-live="polite" data-show-samples="false" hidden>
   <span class="ping-ico" aria-hidden="true"></span>
   <p class="ping-text" id="pingText"></p>

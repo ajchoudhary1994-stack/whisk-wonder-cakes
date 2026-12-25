@@ -51,7 +51,7 @@ for (const page of pages) {
   ok(`${page}: no inline script, style, handler, javascript: URL, or base64 image; all local files exist (${refs.length} refs)`);
 }
 
-// 6b. Link previews: og:image points at a real 1200x630 file on the site
+// 6b. Link previews: og:image points at a real 1200x630 file on the site (pure Node.js JPEG SOF parser, no Python/Pillow required)
 {
   const jpegSize = (buf) => {
     if (buf[0] !== 0xff || buf[1] !== 0xd8) throw new Error("og-image.jpg is not a valid JPEG");
@@ -249,6 +249,28 @@ ok("no base64 images in JavaScript");
   assert.ok(js.indexOf("var waWin = window.open") < js.indexOf("var gWin = "), "WhatsApp tab is opened before the Google tab");
   assert.ok(/if \(gWin\) \{ gWin\.close\(\)/.test(js), "Google tab closes if the submit fails");
   ok("Google review: in form button and best effort tab on submit");
+}
+
+// v38. Phase 3: Conversion, WhatsApp Ordering, Custom Cake Enquiry, FSSAI & Genuine Google Reviews
+{
+  const home = read("index.html");
+  assert.ok(fs.existsSync(path.join(SITE, "css/conversion.css")), "missing css/conversion.css");
+  assert.ok(fs.existsSync(path.join(SITE, "js/conversion.js")), "missing js/conversion.js");
+  assert.strictEqual((read("js/conversion.js").match(/data:image\//g) || []).length, 0, "base64 image in conversion.js");
+  assert.ok(/id="quickEnquiryForm"/.test(home), "quick cake enquiry form present");
+  assert.ok(/id="custom-cake"/.test(home) && /id="customCakeForm"/.test(home), "custom cake enquiry section and form present");
+  assert.ok(/id="ccOccasion"/.test(home) && /id="ccFlavour"/.test(home) && /id="ccWeight"/.test(home) && /id="ccDate"/.test(home) && /id="ccMode"/.test(home) && /id="ccCopyBtn"/.test(home), "custom cake form has all required controls and Copy Message fallback");
+  const fssaiStart = home.indexOf('id="fssai"');
+  assert.ok(fssaiStart > -1, "FSSAI section present");
+  const fssaiBlock = home.slice(fssaiStart, home.indexOf("</section>", fssaiStart));
+  assert.ok(fssaiBlock.includes("assets/fssai-icon.webp") && fssaiBlock.includes("20926004003936"), "FSSAI section displays official icon and verified registration number");
+  const revStart = home.indexOf('id="reviews"');
+  assert.ok(revStart > -1, "Google Reviews section present");
+  const revBlock = home.slice(revStart, home.indexOf("</section>", revStart));
+  assert.ok(revBlock.includes("https://maps.app.goo.gl/9oWqRXAPEYTbpKos5"), "Reviews section links to Google Maps");
+  assert.ok(revBlock.includes("https://g.page/r/CZ0mtWwT_jKaEBM/review"), "Reviews section links to Google Review CTA");
+  assert.ok(!/₹50|reward code|discount/i.test(revBlock), "Reviews section must not tie Google reviews to any reward or discount");
+  ok("Phase 3: custom cake enquiry, quick WhatsApp enquiry, FSSAI section, and independent Google reviews section OK");
 }
 
 console.log(`\nAll ${pass} site checks passed.`);
