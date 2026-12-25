@@ -1,4 +1,5 @@
 /* Service landing pages (/eggless-*-palampur/ etc.). Same brand colours as the home page. */
+:root{--focus-ring-dark:#4B2E2B;--focus-ring-light:#FFFDF8}
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;font-family:Manrope,system-ui,sans-serif;background:#FFFDF8;color:#4B2E2B;line-height:1.7}
@@ -6,7 +7,7 @@ h1,h2{font-family:Fraunces,Georgia,serif;color:#4B2E2B;line-height:1.2;margin:0 
 h1{font-size:clamp(2rem,5.5vw,3.1rem)}
 h2{font-size:clamp(1.35rem,3vw,1.75rem);margin-top:2.4rem}
 a{color:#4B2E2B}
-a:focus-visible,summary:focus-visible{outline:3px solid #D4AF37;outline-offset:3px;border-radius:4px}
+:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--focus-ring-dark,#4B2E2B);outline-offset:2px;box-shadow:0 0 0 2px var(--focus-ring-light,#FFFDF8);border-radius:4px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;padding:.9rem 1.2rem;background:#4B2E2B}
 .top a{color:#FFFDF8;text-decoration:none}
 .brand{font-family:Fraunces,Georgia,serif;font-size:1.2rem}

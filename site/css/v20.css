@@ -21,7 +21,7 @@ section[id] { scroll-margin-top: 72px; }
   font: inherit; font-size: .98rem; padding: .75rem .85rem; border-radius: 12px;
   border: 1px solid rgba(75,46,43,.22); background: #fff; color: var(--brown); width: 100%;
 }
-.pf-field select:focus, .pf-field input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(212,175,55,.25); }
+.pf-field select:focus, .pf-field input:focus { border-color: #6E5510; }
 .pf-err { color: #9b2c2c; font-size: .9rem; margin-top: .9rem; font-weight: 600; }
 .pf-err[hidden] { display: none; }
 .pf-actions { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1.2rem; }
@@ -55,7 +55,7 @@ section[id] { scroll-margin-top: 72px; }
   border: 2px solid transparent; box-shadow: 0 16px 30px -24px rgba(75,46,43,.6); transition: transform .35s var(--ease), border-color .3s cubic-bezier(.22,1,.36,1);
 }
 .fl-choice:hover { transform: translateY(-4px); }
-.fl-choice:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.fl-choice:focus-visible { outline: 3px solid var(--focus-ring-dark, #4B2E2B); outline-offset: 2px; box-shadow: 0 0 0 2px var(--focus-ring-light, #FFFDF8); }
 .fl-choice.is-picked { border-color: var(--gold); }
 .fl-choice img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
 .fl-choice span { display: block; padding: .7rem .6rem; font-size: .85rem; font-weight: 700; color: var(--brown); text-align: center; }
