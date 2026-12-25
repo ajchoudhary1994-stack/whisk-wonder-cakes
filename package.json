@@ -5,6 +5,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "node test/rewards.test.js && node test/site.test.js"
+    "test": "node test/rewards.test.js && node test/site.test.js",
+    "monitor": "node scripts/monitor-site.mjs"
   }
 }
