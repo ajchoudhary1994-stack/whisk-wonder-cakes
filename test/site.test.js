@@ -52,32 +52,27 @@ for (const page of pages) {
 }
 
 // 6b. Link previews: og:image points at a real 1200x630 file on the site
-function jpegSize(filePath) {
-  const buf = fs.readFileSync(filePath);
-  assert.ok(buf.length > 4 && buf[0] === 0xff && buf[1] === 0xd8, filePath + " is not a valid JPEG");
-  let i = 2;
-  while (i < buf.length) {
-    if (buf[i] !== 0xff) break;
-    while (i < buf.length && buf[i] === 0xff) i++;
-    if (i >= buf.length) break;
-    const marker = buf[i++];
-    if (marker === 0xd8 || marker === 0xd9 || (marker >= 0xd0 && marker <= 0xd7) || marker === 0x01) continue;
-    if (i + 2 > buf.length) break;
-    const len = buf.readUInt16BE(i);
-    if ((marker >= 0xc0 && marker <= 0xc3) || (marker >= 0xc5 && marker <= 0xc7) || (marker >= 0xc9 && marker <= 0xcb) || (marker >= 0xcd && marker <= 0xcf)) {
-      const height = buf.readUInt16BE(i + 3);
-      const width = buf.readUInt16BE(i + 5);
-      return [width, height];
-    }
-    if (len < 2) break;
-    i += len;
-  }
-  throw new Error("Could not parse JPEG dimensions for " + filePath);
-}
 {
+  const jpegSize = (buf) => {
+    if (buf[0] !== 0xff || buf[1] !== 0xd8) throw new Error("og-image.jpg is not a valid JPEG");
+    let i = 2;
+    while (i + 3 < buf.length) {
+      if (buf[i] !== 0xff) { i++; continue; }
+      while (i < buf.length && buf[i] === 0xff) i++;
+      const marker = buf[i++];
+      if (marker === 0xd9 || marker === 0xda) break;
+      if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) continue;
+      const len = buf.readUInt16BE(i);
+      if ((marker >= 0xc0 && marker <= 0xc3) || (marker >= 0xc5 && marker <= 0xc7) || (marker >= 0xc9 && marker <= 0xcb) || (marker >= 0xcd && marker <= 0xcf)) {
+        return [buf.readUInt16BE(i + 5), buf.readUInt16BE(i + 3)];
+      }
+      i += len;
+    }
+    throw new Error("og-image.jpg has no JPEG SOF marker");
+  };
   const imgPath = path.join(SITE, "og-image.jpg");
   assert.ok(fs.existsSync(imgPath), "og-image.jpg missing");
-  const size = jpegSize(imgPath);
+  const size = jpegSize(fs.readFileSync(imgPath));
   assert.deepStrictEqual(size, [1200, 630], "og-image must be 1200x630");
   for (const page of pages) {
     const h = read(page);
