@@ -36,6 +36,13 @@ var COLUMNS = [
   ['rewardCode', 'Reward code issued', 'text']
 ];
 
+// Neutralise spreadsheet formula injection (=, +, -, @, tab, CR) by prefixing a leading single quote.
+function safeCell_(v) {
+  var s = String(v);
+  if (/^[=+\-@\t\r]/.test(s)) { return "'" + s; }
+  return s;
+}
+
 function reply_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
 }
@@ -94,7 +101,7 @@ function doPost(e) {
       if (v === undefined || v === null || v === '') { return existing[idx] === undefined ? '' : existing[idx]; }
       if (c[2] === 'date') { return Utilities.formatDate(new Date(v), TZ, 'dd MMM yyyy, HH:mm'); }
       if (c[2] === 'number') { return Number(v); }
-      return String(v);
+      return safeCell_(v);
     });
     // Text columns are stored as plain text, so a name or note that starts with = is never run as a formula.
     var formats = COLUMNS.map(function (c) { return c[2] === 'number' ? '0' : '@'; });
