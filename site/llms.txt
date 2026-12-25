@@ -50,4 +50,5 @@ Party items are priced on WhatsApp, so they are not paid on the website. Items i
 ## Policies
 
 - Privacy policy: https://www.whiskandwondercakes.in/privacy
+- Terms and conditions: https://www.whiskandwondercakes.in/terms
 - Sitemap: https://www.whiskandwondercakes.in/sitemap.xml
