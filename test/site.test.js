@@ -53,27 +53,23 @@ for (const page of pages) {
 
 // 6b. Link previews: og:image points at a real 1200x630 file on the site (pure Node.js JPEG SOF parser, no Python/Pillow required)
 {
-  function jpegSize(buf) {
-    if (buf.length < 4 || buf[0] !== 0xFF || buf[1] !== 0xD8) throw new Error("Not a valid JPEG");
+  const jpegSize = (buf) => {
+    if (buf[0] !== 0xff || buf[1] !== 0xd8) throw new Error("og-image.jpg is not a valid JPEG");
     let i = 2;
-    while (i < buf.length - 1) {
-      if (buf[i] !== 0xFF) break;
-      while (i < buf.length && buf[i] === 0xFF) i++;
+    while (i + 3 < buf.length) {
+      if (buf[i] !== 0xff) { i++; continue; }
+      while (i < buf.length && buf[i] === 0xff) i++;
       const marker = buf[i++];
-      if (marker === 0xD9 || marker === 0xDA) break;
+      if (marker === 0xd9 || marker === 0xda) break;
+      if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) continue;
       const len = buf.readUInt16BE(i);
-      if (
-        (marker >= 0xC0 && marker <= 0xC3) ||
-        (marker >= 0xC5 && marker <= 0xC7) ||
-        (marker >= 0xC9 && marker <= 0xCB) ||
-        (marker >= 0xCD && marker <= 0xCF)
-      ) {
+      if ((marker >= 0xc0 && marker <= 0xc3) || (marker >= 0xc5 && marker <= 0xc7) || (marker >= 0xc9 && marker <= 0xcb) || (marker >= 0xcd && marker <= 0xcf)) {
         return [buf.readUInt16BE(i + 5), buf.readUInt16BE(i + 3)];
       }
       i += len;
     }
-    throw new Error("JPEG SOF marker not found");
-  }
+    throw new Error("og-image.jpg has no JPEG SOF marker");
+  };
   const imgPath = path.join(SITE, "og-image.jpg");
   assert.ok(fs.existsSync(imgPath), "og-image.jpg missing");
   const size = jpegSize(fs.readFileSync(imgPath));
