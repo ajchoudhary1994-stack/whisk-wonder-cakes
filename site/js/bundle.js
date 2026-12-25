@@ -34,19 +34,84 @@ document.addEventListener('DOMContentLoaded', function () {
   onScroll();
   backToTop.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
 
-  /* Mobile menu */
+  /* Mobile menu: accessible drawer with focus management & Escape to close */
   var hamburger = document.getElementById('hamburgerBtn');
   var mobileMenu = document.getElementById('mobileMenu');
-  hamburger.addEventListener('click', function () {
-    var open = mobileMenu.classList.toggle('open');
+  var mobileClose = document.getElementById('mobileClose');
+  function setMobileMenu(open) {
+    mobileMenu.classList.toggle('open', open);
     hamburger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    mobileMenu.setAttribute('aria-hidden', open ? 'false' : 'true');
+    document.body.style.overflow = open ? 'hidden' : '';
+    if (open) {
+      var target = mobileClose || mobileMenu.querySelector('a');
+      if (target) { target.focus(); }
+    } else {
+      hamburger.focus();
+    }
+  }
+  hamburger.addEventListener('click', function () {
+    setMobileMenu(!mobileMenu.classList.contains('open'));
   });
+  if (mobileClose) {
+    mobileClose.addEventListener('click', function () { setMobileMenu(false); });
+  }
   mobileMenu.querySelectorAll('a').forEach(function (a) {
     a.addEventListener('click', function () {
       mobileMenu.classList.remove('open');
       hamburger.setAttribute('aria-expanded', 'false');
+      mobileMenu.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
     });
   });
+
+  /* Gallery category filter tabs (touch & keyboard accessible) */
+  var galTabs = document.querySelectorAll('.gallery-tab');
+  var galItems = document.querySelectorAll('#galleryGrid .gallery-item');
+  var galStatus = document.getElementById('galleryStatus');
+  function applyGalleryFilter(cat) {
+    var shown = 0;
+    galTabs.forEach(function (tab) {
+      var active = tab.getAttribute('data-filter') === cat;
+      tab.classList.toggle('is-active', active);
+      tab.setAttribute('aria-selected', active ? 'true' : 'false');
+      tab.setAttribute('tabindex', active ? '0' : '-1');
+    });
+    galItems.forEach(function (item) {
+      var cats = (item.getAttribute('data-cats') || 'all').split(/\s+/);
+      var match = cat === 'all' || cats.indexOf(cat) !== -1;
+      item.hidden = !match;
+      item.classList.toggle('is-filtered-out', !match);
+      if (match) {
+        shown++;
+        item.classList.add('in-view');
+      }
+    });
+    if (galStatus) {
+      var label = cat === 'all' ? 'all categories' : cat.replace(/-/g, ' ');
+      galStatus.textContent = 'Showing ' + shown + ' cake' + (shown === 1 ? '' : 's') + ' in ' + label + '.';
+    }
+  }
+  if (galTabs.length && galItems.length) {
+    var tabList = Array.prototype.slice.call(galTabs);
+    tabList.forEach(function (tab, idx) {
+      tab.addEventListener('click', function () {
+        applyGalleryFilter(tab.getAttribute('data-filter') || 'all');
+      });
+      tab.addEventListener('keydown', function (e) {
+        var next = -1;
+        if (e.key === 'ArrowRight') { next = (idx + 1) % tabList.length; }
+        else if (e.key === 'ArrowLeft') { next = (idx - 1 + tabList.length) % tabList.length; }
+        else if (e.key === 'Home') { next = 0; }
+        else if (e.key === 'End') { next = tabList.length - 1; }
+        if (next !== -1) {
+          e.preventDefault();
+          tabList[next].focus();
+          applyGalleryFilter(tabList[next].getAttribute('data-filter') || 'all');
+        }
+      });
+    });
+  }
 
   /* Reveal on scroll */
   var reveals = document.querySelectorAll('.reveal');
@@ -186,7 +251,9 @@ document.addEventListener('DOMContentLoaded', function () {
   sheet.querySelectorAll('.sheet-link').forEach(function (l) { l.addEventListener('click', function () { setTimeout(closeSheet, 150); }); });
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') { return; }
-    if (sheet.classList.contains('open')) { closeSheet(); } else if (lightbox.classList.contains('open')) { closeLightbox(); }
+    if (sheet.classList.contains('open')) { closeSheet(); }
+    else if (lightbox.classList.contains('open')) { closeLightbox(); }
+    else if (mobileMenu.classList.contains('open')) { setMobileMenu(false); }
   });
 
   if (document.getElementById('reviewsTrack')) {
@@ -594,6 +661,16 @@ document.addEventListener('DOMContentLoaded', function () {
       "tag": "Timeless Classic",
       "perLb": 525,
       "badge": "Chef's Special",
+      "shortDesc": "Moist eggless cocoa sponge layered with airy fresh whipped cream, juicy dark cherries, and generous couverture chocolate shavings.",
+      "flavourProfile": "Rich cocoa sponge, lightly sweetened fresh cream & tangy dark cherries",
+      "occasions": "Birthdays, family dinners & timeless celebrations",
+      "servings": "1 lb serves 4 to 6 · 2 lb serves 8 to 12 · 3 lb serves 14 to 18",
+      "details": [
+        "Sponge & cream: Feather-light dark cocoa sponge layered with fresh whipped cream and juicy dark cherries",
+        "Finish: Hand-curled chocolate shavings, piped cream rosettes and glossy cherries",
+        "Ideal for: Birthdays, family get-togethers and chocolate-cherry lovers",
+        "Serving guide: 1 lb (4–6 guests), 2 lb (8–12 guests), 3 lb (14–18 guests)"
+      ],
       "sizes": {
         "1 lb (500 g)": 525,
         "2 lb (1 kg)": 1050,
@@ -606,6 +683,16 @@ document.addEventListener('DOMContentLoaded', function () {
       "name": "Pineapple",
       "tag": "Fruity Favourite",
       "perLb": 375,
+      "shortDesc": "Pillow-soft vanilla sponge soaked in bright pineapple syrup, layered with whipped cream and golden fruit tidbits.",
+      "flavourProfile": "Light vanilla sponge, tropical pineapple chunks & cloud-soft cream",
+      "occasions": "Family birthdays, festive lunches & daytime gatherings",
+      "servings": "1 lb serves 4 to 6 · 2 lb serves 8 to 12 · 3 lb serves 14 to 18",
+      "details": [
+        "Sponge & cream: Tender eggless vanilla sponge layered with chilled whipped cream and juicy pineapple pieces",
+        "Finish: Golden pineapple slices, glazed cherries and textured ivory cream sides",
+        "Ideal for: Family birthdays, elders' celebrations and warm afternoon parties",
+        "Serving guide: 1 lb (4–6 guests), 2 lb (8–12 guests), 3 lb (14–18 guests)"
+      ],
       "sizes": {
         "1 lb (500 g)": 375,
         "2 lb (1 kg)": 750,
@@ -618,6 +705,16 @@ document.addEventListener('DOMContentLoaded', function () {
       "name": "Strawberry",
       "tag": "Fresh & Fruity",
       "perLb": 425,
+      "shortDesc": "Delicate berry-kissed sponge wrapped in silky pink cream, finished with a rosy glaze drip and piped rosettes.",
+      "flavourProfile": "Sweet strawberry crush, soft berry cream & glossy pink glaze",
+      "occasions": "Kids' birthdays, baby showers & cheerful surprises",
+      "servings": "1 lb serves 4 to 6 · 2 lb serves 8 to 12 · 3 lb serves 14 to 18",
+      "details": [
+        "Sponge & cream: Fluffy eggless sponge layered with light strawberry cream and sweet strawberry crush",
+        "Finish: Soft pink glaze drip, hand-piped cream rosettes and fresh strawberry accents",
+        "Ideal for: Kids' parties, baby showers and cheerful birthday tables",
+        "Serving guide: 1 lb (4–6 guests), 2 lb (8–12 guests), 3 lb (14–18 guests)"
+      ],
       "sizes": {
         "1 lb (500 g)": 425,
         "2 lb (1 kg)": 850,
@@ -630,6 +727,16 @@ document.addEventListener('DOMContentLoaded', function () {
       "name": "Butterscotch",
       "tag": "Rich & Indulgent",
       "perLb": 425,
+      "shortDesc": "Warm buttery vanilla sponge paired with silky butterscotch cream, a golden caramel drip, and crunchy butterscotch bits.",
+      "flavourProfile": "Silky butterscotch cream, buttery vanilla sponge & crunchy butterscotch bits",
+      "occasions": "Kids' birthdays, milestone dinners & housewarmings",
+      "servings": "1 lb serves 4 to 6 · 2 lb serves 8 to 12 · 3 lb serves 14 to 18",
+      "details": [
+        "Sponge & cream: Rich eggless vanilla sponge filled with velvety butterscotch cream and crunchy butterscotch bits",
+        "Finish: Glossy golden caramel drip with crunchy butterscotch bits around the base",
+        "Ideal for: Family celebrations, kids' parties and caramel enthusiasts",
+        "Serving guide: 1 lb (4–6 guests), 2 lb (8–12 guests), 3 lb (14–18 guests)"
+      ],
       "sizes": {
         "1 lb (500 g)": 425,
         "2 lb (1 kg)": 850,
@@ -643,6 +750,16 @@ document.addEventListener('DOMContentLoaded', function () {
       "tag": "Signature Layers",
       "perLb": 575,
       "badge": "Customer Favourite",
+      "shortDesc": "Plush crimson cocoa-kissed sponge with velvety smooth cream frosting, dressed in fine red velvet crumb and piped swirls.",
+      "flavourProfile": "Subtle cocoa crimson sponge & lush, balanced vanilla cream frosting",
+      "occasions": "Anniversaries, engagements, date nights & milestone birthdays",
+      "servings": "1 lb serves 4 to 6 · 2 lb serves 8 to 12 · 3 lb serves 14 to 18",
+      "details": [
+        "Sponge & cream: Plush, tender crimson sponge with a delicate cocoa note and smooth cream frosting",
+        "Finish: Signature red velvet crumb sides topped with artisanal piped cream swirls",
+        "Ideal for: Anniversaries, engagements, Valentine's Day and romantic surprises",
+        "Serving guide: 1 lb (4–6 guests), 2 lb (8–12 guests), 3 lb (14–18 guests)"
+      ],
       "sizes": {
         "1 lb (500 g)": 575,
         "2 lb (1 kg)": 1150,
@@ -656,6 +773,16 @@ document.addEventListener('DOMContentLoaded', function () {
       "tag": "Classic & Elegant",
       "perLb": 375,
       "badge": "Most Demanding",
+      "shortDesc": "Our purest, cloud-soft eggless vanilla sponge with silky cream frosting, adorned with hand-piped roses and gold pearls.",
+      "flavourProfile": "Classic aromatic vanilla sponge & silky ivory whipped cream",
+      "occasions": "Weddings, anniversaries, classic birthdays & custom themes",
+      "servings": "1 lb serves 4 to 6 · 2 lb serves 8 to 12 · 3 lb serves 14 to 18",
+      "details": [
+        "Sponge & cream: Soft, melt-in-mouth eggless vanilla sponge layered with smooth, lightly sweetened cream",
+        "Finish: Hand-piped rosettes, blush floral accents and delicate edible gold pearls",
+        "Ideal for: Weddings, anniversaries, classic birthdays and custom colour themes",
+        "Serving guide: 1 lb (4–6 guests), 2 lb (8–12 guests), 3 lb (14–18 guests)"
+      ],
       "sizes": {
         "1 lb (500 g)": 375,
         "2 lb (1 kg)": 750,
@@ -992,10 +1119,18 @@ document.addEventListener('DOMContentLoaded', function () {
     grid.innerHTML = byKind('cake').map(function (p) {
       var sizes = cakeWeightKeys(p);
       if (!picked[p.id] || sizes.indexOf(picked[p.id]) < 0) picked[p.id] = DEFAULT_SIZE;
+      var descHtml = p.shortDesc ? '<p class="shop-desc">' + esc(p.shortDesc) + '</p>' : '';
+      var metaHtml = (p.occasions || p.servings)
+        ? '<div class="shop-meta">' +
+            (p.occasions ? '<span class="shop-meta-line"><strong>Ideal for:</strong> ' + esc(p.occasions) + '</span>' : '') +
+            (p.servings ? '<span class="shop-meta-line"><strong>Serves:</strong> ' + esc(p.servings) + '</span>' : '') +
+          '</div>'
+        : '';
       return '<article class="shop-card" data-id="' + esc(p.id) + '">' +
-        '<div class="shop-img"><img src="' + imgFor(p.name) + '" alt="' + esc(p.name) + ' cake" loading="lazy">' + (p.badge ? '<span class="ribbon">' + esc(p.badge) + '</span>' : '') + '</div>' +
-        '<div class="shop-body"><span class="tag">' + esc(p.tag || '') + '</span><h3>' + esc(p.name) + '</h3>' +
-        '<div class="size-row">' + sizes.map(function (s) { return '<button type="button" class="size-pill' + (s === picked[p.id] ? ' active' : '') + '" data-size="' + esc(s) + '">' + sizeHtml(s) + '</button>'; }).join('') + plusHtml(p) + '</div>' +
+        '<div class="shop-img"><img width="780" height="585" decoding="async" src="' + imgFor(p.name) + '" alt="' + esc(p.name) + ' eggless cake" loading="lazy">' + (p.badge ? '<span class="ribbon">' + esc(p.badge) + '</span>' : '') + '</div>' +
+        '<div class="shop-body"><div class="shop-top"><span class="tag">' + esc(p.tag || '') + '</span><button type="button" class="shop-info-btn" data-act="info" aria-label="View tasting notes for ' + esc(p.name) + '">Tasting notes</button></div><h3>' + esc(p.name) + '</h3>' +
+        descHtml + metaHtml +
+        '<div class="size-row">' + sizes.map(function (s) { return '<button type="button" class="size-pill' + (s === picked[p.id] ? ' active' : '') + '" data-size="' + esc(s) + '" aria-pressed="' + (s === picked[p.id] ? 'true' : 'false') + '">' + sizeHtml(s) + '</button>'; }).join('') + plusHtml(p) + '</div>' +
         '<div class="shop-foot"><span class="shop-price-wrap"><span class="shop-price">' + rupee(sizeValue(p, picked[p.id])) + '</span><small class="per-lb">' + rupee(p.perLb || 0) + ' per 1 lb</small></span><button type="button" class="btn btn-gold add-btn">Add to Cart</button></div></div></article>';
     }).join('');
   }
@@ -1098,18 +1233,27 @@ document.addEventListener('DOMContentLoaded', function () {
     document.body.style.overflow = '';
   }
 
-  /* ---------- details modal (party items, bundles, categories, "on request" items) ---------- */
+  /* ---------- details modal (cakes, party items, bundles, categories, "on request" items) ---------- */
   function openInfo(key) {
     var p = findProduct(key), d, priced = false;
-    if (p && kindOf(p) !== 'cake') { d = { name: p.name, tag: p.tag || '', desc: p.desc || '', details: p.details || [] }; priced = true; }
-    else { d = INFO[key]; }
+    if (p && kindOf(p) === 'cake') {
+      d = { name: p.name + ' Cake', tag: (p.tag || '100% Eggless') + ' · ' + rupee(p.perLb) + ' per 1 lb', desc: p.shortDesc || '', details: p.details || [] };
+      priced = true;
+    } else if (p && kindOf(p) !== 'cake') {
+      d = { name: p.name, tag: p.tag || '', desc: p.desc || '', details: p.details || [] };
+      priced = true;
+    } else {
+      d = INFO[key];
+    }
     if (!d) return;
     infoP = priced ? p : null;
-    infoSel = priced ? { size: Object.keys(p.sizes)[0], opt: p.opts ? p.opts[0] : '' } : {};
+    infoSel = priced ? { size: (kindOf(p) === 'cake' && picked[p.id]) ? picked[p.id] : Object.keys(p.sizes)[0], opt: p.opts ? p.opts[0] : '' } : {};
 
     var art = $('infoArt');
     art.className = 'info-art';
-    if (priced && kindOf(p) === 'party' && partyArtEl(key)) {
+    if (priced && kindOf(p) === 'cake') {
+      art.innerHTML = '<img width="780" height="585" decoding="async" src="' + imgFor(p.name) + '" alt="' + esc(p.name) + ' eggless cake">';
+    } else if (priced && kindOf(p) === 'party' && partyArtEl(key)) {
       var src = partyArtEl(key); art.className = src.className + ' info-art'; art.innerHTML = src.innerHTML;
     } else { art.textContent = (priced ? p.emoji : d.art) || '🎁'; }
 
@@ -1410,8 +1554,13 @@ document.addEventListener('DOMContentLoaded', function () {
       var pill = e.target.closest('.size-pill');
       if (pill) {
         picked[id] = pill.getAttribute('data-size');
-        card.querySelectorAll('.size-pill').forEach(function (b) { b.classList.toggle('active', b === pill); });
+        card.querySelectorAll('.size-pill').forEach(function (b) {
+          var on = b === pill;
+          b.classList.toggle('active', on);
+          b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
         card.querySelector('.shop-price').textContent = rupee(sizeValue(p, picked[id]));
+        return;
       }
       var plus = e.target.closest('.size-plus');
       if (plus && !plus.disabled) {
@@ -1420,7 +1569,10 @@ document.addEventListener('DOMContentLoaded', function () {
         renderShop();
         return;
       }
-      if (e.target.closest('.add-btn')) { add(id, picked[id], 1); }
+      if (e.target.closest('.add-btn')) { add(id, picked[id], 1); return; }
+      if (e.target.closest('[data-act="info"]') || e.target.closest('.shop-img') || e.target.closest('h3')) {
+        openInfo(id);
+      }
     });
 
     /* party cards: click = details, button = add */
@@ -1571,8 +1723,6 @@ document.addEventListener('DOMContentLoaded', function () {
 ;
 (function(){"use strict";var R=["precision highp float;","varying vec2 vUv;","uniform vec2 uRes;","uniform float uTime;","uniform float uYaw;","float sdRoundCyl(vec3 p, float r, float h, float rr){","  vec2 d = vec2(length(p.xz) - r + rr, abs(p.y) - h + rr);","  return min(max(d.x, d.y), 0.0) + length(max(d, 0.0)) - rr;","}","float sdCapsule(vec3 p, vec3 a, vec3 b, float r){","  vec3 pa = p - a, ba = b - a;","  float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);","  return length(pa - ba * h) - r;","}","float balloonY(float i){ return 0.55 + 0.18 * sin(uTime * 0.9 + i * 1.7); }","vec2 scene(vec3 p){","  float disk = max(length(p.xz) - 2.0, abs(p.y + 0.92) - 0.05);","  vec2 res = vec2(disk, 0.0);","  for (int i = 0; i < 5; i++) {","    float fi = float(i);","    float a = -0.95 + fi * 0.47;","    vec3 c = vec3(sin(a) * 1.15, balloonY(fi) + 0.15, cos(a) * 0.55 - 0.15);","    float d = length((p - c) * vec3(1.0, 0.88, 1.0)) - 0.34;","    res = (d < res.x) ? vec2(d, fi + 1.0) : res;","    float s = sdCapsule(p, c - vec3(0.0, 0.32, 0.0), vec3(c.x * 0.55, -0.9, c.z * 0.6), 0.007);","    res = (s < res.x) ? vec2(s, 6.0) : res;","  }","  for (int j = 0; j < 3; j++) {","    float fj = float(j);","    vec3 base = vec3(-0.38 + fj * 0.38, -0.9, 0.22);","    float cd = sdRoundCyl(p - (base + vec3(0.0, 0.26, 0.0)), 0.085, 0.26, 0.014);","    res = (cd < res.x) ? vec2(cd, 7.0) : res;","    float fl = length((p - (base + vec3(0.0, 0.58, 0.0))) * vec3(1.0, 0.6, 1.0)) - 0.05;","    res = (fl < res.x) ? vec2(fl, 8.0) : res;","  }","  return res;","}","vec2 march(vec3 ro, vec3 rd){","  float t = 0.0;","  for (int i = 0; i < 72; i++) {","    vec2 h = scene(ro + rd * t);","    if (h.x < 0.0008 * t) return vec2(t, h.y);","    t += h.x * 0.9;","    if (t > 16.0) break;","  }","  return vec2(t, -1.0);","}","vec3 normalAt(vec3 p){","  vec2 e = vec2(0.0012, -0.0012);","  return normalize(","    e.xyy * scene(p + e.xyy).x +","    e.yyx * scene(p + e.yyx).x +","    e.yxy * scene(p + e.yxy).x +","    e.xxx * scene(p + e.xxx).x);","}","void main(){","  vec2 uv = vUv * 2.0 - 1.0;","  uv.x *= uRes.x / uRes.y;","  float yaw = uYaw + 0.25 * sin(uTime * 0.2);","  vec3 target = vec3(0.0, -0.1, 0.0);","  vec3 ro = target + 3.7 * vec3(sin(yaw), 0.36, cos(yaw));","  vec3 ww = normalize(target - ro);","  vec3 uu = normalize(cross(ww, vec3(0.0, 1.0, 0.0)));","  vec3 vv = cross(uu, ww);","  vec3 rd = normalize(uv.x * uu + uv.y * vv + 1.9 * ww);","  vec3 col = vec3(0.0);","  float alpha = 0.0;","  float glow = 0.0;","  for (int j = 0; j < 3; j++) {","    vec3 f = vec3(-0.38 + float(j) * 0.38, -0.34, 0.22);","    vec3 w = f - ro;","    float tc = dot(w, rd);","    if (tc > 0.0) {","      float dd = length(w - rd * tc);","      glow += exp(-dd * 30.0) * 0.9 + exp(-dd * 7.0) * 0.22;","    }","  }","  vec2 r = march(ro, rd);","  if (r.y > -0.5) {","    vec3 p = ro + rd * r.x;","    vec3 n = normalAt(p);","    vec3 V = -rd;","    vec3 L = normalize(vec3(0.5, 0.9, 0.4));","    vec3 H = normalize(L + V);","    float dif = clamp(dot(n, L), 0.0, 1.0);","    float sky = 0.5 + 0.5 * n.y;","    vec3 refl = reflect(rd, n);","    vec3 env = mix(vec3(0.62, 0.52, 0.46), vec3(1.0, 0.96, 0.88), smoothstep(-0.3, 0.8, refl.y));","    float fres = pow(1.0 - clamp(dot(n, V), 0.0, 1.0), 3.0);","    int mi = int(r.y + 0.5);","    vec3 albedo = vec3(0.9);","    float metal = 0.0; float shin = 40.0;","    if (mi == 0) { albedo = vec3(0.98, 0.93, 0.86); }","    else if (mi == 1) { albedo = vec3(1.00, 0.84, 0.46); metal = 0.55; shin = 140.0; }","    else if (mi == 2) { albedo = vec3(0.98, 0.72, 0.64); metal = 0.55; shin = 140.0; }","    else if (mi == 3) { albedo = vec3(0.97, 0.95, 0.92); metal = 0.6; shin = 120.0; }","    else if (mi == 4) { albedo = vec3(0.95, 0.70, 0.78); metal = 0.5; shin = 120.0; }","    else if (mi == 5) { albedo = vec3(0.92, 0.74, 0.36); metal = 0.55; shin = 140.0; }","    else if (mi == 6) { albedo = vec3(0.30, 0.26, 0.24); }","    else if (mi == 7) { albedo = vec3(0.98, 0.94, 0.86); }","    else { col = vec3(1.0, 0.86, 0.55) * 1.3; alpha = 1.0; }","    if (mi < 8) {","      float sp = pow(clamp(dot(n, H), 0.0, 1.0), shin);","      vec3 diffuse = albedo * (vec3(1.0, 0.95, 0.88) * dif * 0.95 + vec3(0.55, 0.55, 0.62) * 0.30 * sky + vec3(0.42, 0.32, 0.26) * 0.42);","      vec3 metalCol = albedo * env * (0.55 + 0.6 * fres) + albedo * sp * 1.2;","      col = mix(diffuse, metalCol, metal) + vec3(1.0, 0.85, 0.6) * sp * (1.0 - metal) * 0.35;","      if (mi == 0) { col *= mix(0.9, 1.0, smoothstep(0.0, 1.6, length(p.xz))); }","      alpha = 1.0;","    }","  }","  col += vec3(1.0, 0.7, 0.35) * glow;","  alpha = max(alpha, clamp(glow, 0.0, 1.0));","  col *= 1.38;","  col = col / (1.0 + col * 0.35);","  col = pow(col, vec3(0.92));","  gl_FragColor = vec4(col * alpha, alpha);","}"].join(`
 `),L="attribute vec2 aPos; varying vec2 vUv;void main(){ vUv = aPos * 0.5 + 0.5; gl_Position = vec4(aPos, 0.0, 1.0); }";function h(t,i,l){var e=t.createShader(i);return t.shaderSource(e,l),t.compileShader(e),t.getShaderParameter(e,t.COMPILE_STATUS)?e:null}function E(t){var i=window.matchMedia("(prefers-reduced-motion: reduce)").matches,l=window.matchMedia("(pointer: coarse)").matches,e=t.getContext("webgl",{alpha:!0,premultipliedAlpha:!0,antialias:!1,powerPreference:"default"});if(!e)return;var x=h(e,e.VERTEX_SHADER,L),y=h(e,e.FRAGMENT_SHADER,R);if(!x||!y)return;var a=e.createProgram();if(e.attachShader(a,x),e.attachShader(a,y),e.bindAttribLocation(a,0,"aPos"),e.linkProgram(a),!e.getProgramParameter(a,e.LINK_STATUS))return;e.useProgram(a);var T=e.createBuffer();e.bindBuffer(e.ARRAY_BUFFER,T),e.bufferData(e.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),e.STATIC_DRAW),e.enableVertexAttribArray(0),e.vertexAttribPointer(0,2,e.FLOAT,!1,0,0);var P=e.getUniformLocation(a,"uRes"),S=e.getUniformLocation(a,"uTime"),C=e.getUniformLocation(a,"uYaw"),F=l?.7:1,z=l?1.5:2;function b(){var r=t.clientWidth,c=t.clientHeight;if(!(!r||!c)){var A=Math.min(window.devicePixelRatio||1,z)*F;t.width=Math.max(1,Math.round(r*A)),t.height=Math.max(1,Math.round(c*A)),e.viewport(0,0,t.width,t.height),e.uniform2f(P,t.width,t.height)}}b(),window.addEventListener("resize",b,{passive:!0});var o=0,s=0,f=0,v=!1,u=0;t.addEventListener("pointerdown",function(r){v=!0,u=r.clientX,f=0,t.setPointerCapture&&t.setPointerCapture(r.pointerId)}),t.addEventListener("pointermove",function(r){if(v){var c=(r.clientX-u)*.008;u=r.clientX,o+=c,f=c}});function g(){v=!1}t.addEventListener("pointerup",g),t.addEventListener("pointercancel",g),t.addEventListener("keydown",function(r){r.key==="ArrowLeft"&&(o-=.25,r.preventDefault()),r.key==="ArrowRight"&&(o+=.25,r.preventDefault())});var U=performance.now(),n=!1,d=0;function m(r){v||(o+=f,f*=.92),s+=(o-s)*.12,e.uniform1f(S,i?.6:(r-U)/1e3),e.uniform1f(C,s),e.clear(e.COLOR_BUFFER_BIT),e.drawArrays(e.TRIANGLE_STRIP,0,4),n&&!i&&!document.hidden?d=requestAnimationFrame(m):d=0}function p(){d||(d=requestAnimationFrame(m))}e.clearColor(0,0,0,0),m(performance.now()),t.classList.add("is-live"),"IntersectionObserver"in window?new IntersectionObserver(function(r){n=r[0].isIntersecting,n&&p()},{threshold:.05}).observe(t):(n=!0,p()),document.addEventListener("visibilitychange",function(){!document.hidden&&n&&p()})}function w(){var t=document.querySelector('canvas.party3d[data-scene="party"]');if(t)try{E(t)}catch(i){}}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",w):w()})();
-;
-(function(){"use strict";var e=document.getElementById("galleryGrid");if(!e||!window.gsap||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;var o=Array.prototype.slice.call(e.querySelectorAll(".gallery-item")),n=o.length;if(n<3)return;var a=document.getElementById("galleryCaption"),k=e.closest(".gallery")||e.parentNode,s=360/n,i={rot:0},f=220,A=240,I=300,b=-1;function X(){var t=e.clientWidth||320;f=Math.max(150,Math.min(260,t*.44)),A=f/(2*Math.tan(Math.PI/n))*1.12,I=f*1.3,e.style.height=I+"px",o.forEach(function(r){r.style.width=f+"px",r.style.height=f+"px"}),h()}function p(){var t=Math.round(-i.rot/s)%n;return(t+n)%n}var y=!1;function h(){y||(y=!0,requestAnimationFrame(function(){y=!1,S()}))}function S(){for(var t=0;t<n;t++){var r=t*s+i.rot,l=r*Math.PI/180,d=(Math.cos(l)+1)/2,E=o[t];E.style.transform="translate(-50%, -50%) rotateY("+r.toFixed(2)+"deg) translateZ("+A.toFixed(1)+"px)",E.style.opacity=(.28+.72*d).toFixed(3),E.style.zIndex=Math.round(d*100)}var c=p();if(c!==b&&a){b=c,a.textContent=o[c].getAttribute("data-name")||"";var N=o[c].getAttribute("data-tag");N&&(a.textContent+="  \xB7  "+N)}o.forEach(function(F,P){F.classList.toggle("is-front",P===c)})}function B(t){gsap.killTweensOf(i),gsap.to(i,{rot:t,duration:.9,ease:"power3.out",onUpdate:h})}function q(t){var r=Math.round((i.rot+(t||0))/s)*s;B(r)}function m(t){B(Math.round(i.rot/s)*s+t*s)}var v=e.querySelector(".gallery-cta");v&&a?a.parentNode.insertBefore(v,a.nextSibling):v&&e.parentNode.insertBefore(v,e.nextSibling),e.classList.add("is-ring"),X(),window.addEventListener("resize",X,{passive:!0});var u=!1,g=!1,D=0,w=0,x=0,L=0;e.addEventListener("pointerdown",function(t){u=!0,g=!1,D=w=t.clientX,x=0,L=performance.now(),e.classList.add("is-dragging"),gsap.killTweensOf(i)}),e.addEventListener("pointermove",function(t){if(u){var r=t.clientX-w;Math.abs(t.clientX-D)>6&&(g=!0),w=t.clientX,i.rot+=r*.22;var l=performance.now();x=r*.22/Math.max(1,l-L)*16,L=l,h()}});function M(){u&&(u=!1,e.classList.remove("is-dragging"),q(x*14))}e.addEventListener("pointerup",M),e.addEventListener("pointercancel",M),e.addEventListener("pointerleave",function(){u&&M()}),e.addEventListener("click",function(t){if(g){t.stopPropagation(),t.preventDefault(),g=!1;return}var r=t.target.closest?t.target.closest(".gallery-item"):null;if(r){var l=o.indexOf(r);if(l!==p()){t.stopPropagation(),t.preventDefault();var d=((l-p())%n+n)%n;d>n/2&&(d-=n),m(-d)}}},!0),e.addEventListener("keydown",function(t){t.key==="ArrowLeft"&&(t.preventDefault(),m(1)),t.key==="ArrowRight"&&(t.preventDefault(),m(-1))}),a&&a.classList.add("is-on"),k&&k.classList.add("has-gallery-ring")})();
 ;
 (function(){"use strict";var T=document.documentElement,y=window.matchMedia("(prefers-reduced-motion: reduce)").matches,g=window.matchMedia("(hover: hover) and (pointer: fine)").matches,E=typeof window.gsap!="undefined",v=typeof window.ScrollTrigger!="undefined",c=null;if(window.Lenis&&!y){c=new window.Lenis({lerp:.09,smoothWheel:!0,syncTouch:!1,anchors:!0}),T.classList.add("has-lenis");var C=new MutationObserver(function(){var e=document.body.style.overflow==="hidden";e?c.stop():c.start()});C.observe(document.body,{attributes:!0,attributeFilter:["style"]}),v&&c.on("scroll",window.ScrollTrigger.update),E?(window.gsap.ticker.add(function(e){c.raf(e*1e3)}),window.gsap.ticker.lagSmoothing(0)):(function e(r){c.raf(r),requestAnimationFrame(e)})(performance.now())}function A(){var e=".signature, .gallery, .delivery-banner, .hero, .plan-band, .made-for-you, .preloader, footer, .site-header, .cart-drawer, .info-modal, .lightbox, .mobile-menu",r={"rgb(212, 175, 55)":"ww-fix-gold","rgb(231, 175, 195)":"ww-fix-rose"};document.querySelectorAll("body *").forEach(function(t){if(t.firstChild&&!(!t.textContent||!t.textContent.trim())){var i=r[getComputedStyle(t).color];i&&!t.closest(e)&&t.classList.add(i)}})}if(A(),window.addEventListener("load",function(){setTimeout(A,400)}),!E)return;var n=window.gsap;if(v&&n.registerPlugin(window.ScrollTrigger),y)return;var R=document.querySelector(".hero-media");R&&v&&n.to(R,{yPercent:16,ease:"none",scrollTrigger:{trigger:".hero",start:"top top",end:"bottom top",scrub:!0}}),v&&n.utils.toArray(".section-title").forEach(function(e){e.classList.contains("reveal")||n.fromTo(e,{yPercent:18,opacity:0},{yPercent:0,opacity:1,duration:1.1,ease:"power3.out",scrollTrigger:{trigger:e,start:"top 88%",once:!0}})});var x=document.querySelector(".signature");x&&v&&n.from(".sig-copy > :not(.section-title)",{y:32,opacity:0,duration:1,stagger:.12,ease:"power3.out",scrollTrigger:{trigger:x,start:"top 72%",once:!0}}),g&&n.utils.toArray(".party-card, .cat-card, .why-card").forEach(function(e){var r=n.quickTo(e,"rotationX",{duration:.6,ease:"power3.out"}),t=n.quickTo(e,"rotationY",{duration:.6,ease:"power3.out"});n.set(e,{transformPerspective:900}),e.addEventListener("pointermove",function(i){if(e.classList.contains("in-view")){var o=e.getBoundingClientRect(),a=(i.clientX-o.left)/o.width-.5,d=(i.clientY-o.top)/o.height-.5;t(a*9),r(-d*7)}}),e.addEventListener("pointerleave",function(){n.to(e,{rotationX:0,rotationY:0,duration:.7,ease:"power3.out",onComplete:function(){e.style.transform=""}})})}),g&&n.utils.toArray(".signature, .gallery, .delivery-banner").forEach(function(e){e.addEventListener("pointermove",function(r){var t=e.getBoundingClientRect();e.style.setProperty("--mx",r.clientX-t.left+"px"),e.style.setProperty("--my",r.clientY-t.top+"px")})}),g&&n.utils.toArray(".nav-cta, .hero-actions .btn-gold").forEach(function(e){var r=n.quickTo(e,"x",{duration:.5,ease:"power3.out"}),t=n.quickTo(e,"y",{duration:.5,ease:"power3.out"});e.addEventListener("pointermove",function(i){var o=e.getBoundingClientRect();r((i.clientX-(o.left+o.width/2))*.22),t((i.clientY-(o.top+o.height/2))*.32)}),e.addEventListener("pointerleave",function(){r(0),t(0)})});function L(e,r,t){var i=e.createShader(r);return e.shaderSource(i,t),e.compileShader(i),e.getShaderParameter(i,e.COMPILE_STATUS)?i:(e.deleteShader(i),null)}function P(e,r,t){var i=L(e,e.VERTEX_SHADER,r),o=L(e,e.FRAGMENT_SHADER,t);if(!i||!o)return null;var a=e.createProgram();return e.attachShader(a,i),e.attachShader(a,o),e.bindAttribLocation(a,0,"aPos"),e.linkProgram(a),e.getProgramParameter(a,e.LINK_STATUS)?a:null}function b(e){var r=e.createBuffer();e.bindBuffer(e.ARRAY_BUFFER,r),e.bufferData(e.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),e.STATIC_DRAW),e.enableVertexAttribArray(0),e.vertexAttribPointer(0,2,e.FLOAT,!1,0,0)}var _="attribute vec2 aPos; varying vec2 vUv;void main(){ vUv = vec2(aPos.x * 0.5 + 0.5, 0.5 - aPos.y * 0.5); gl_Position = vec4(aPos, 0.0, 1.0); }";function M(e){var r=e.getContext("webgl",{antialias:!1,alpha:!1,powerPreference:"low-power"});if(!r)return;var t=P(r,_,"precision mediump float;varying vec2 vUv; uniform vec2 uRes; uniform float uT;uniform vec3 uA; uniform vec3 uB; uniform vec3 uC;void main(){  vec2 p = vUv * 2.0 - 1.0; p.x *= uRes.x / uRes.y;  float t = uT * 0.15;  p += 0.32 * vec2(sin(p.y * 1.6 + t * 1.2), cos(p.x * 1.8 - t));  p += 0.20 * vec2(sin(p.y * 2.9 - t * 0.7), cos(p.x * 2.4 + t * 0.9));  float m1 = 0.5 + 0.5 * sin(p.x * 1.2 + t * 0.8);  float m2 = 0.5 + 0.5 * cos(p.y * 1.4 - t * 0.6 + p.x * 0.4);  vec3 col = mix(uA, uB, m1);  col = mix(col, uC, smoothstep(0.55, 0.98, m2) * 0.22);  col *= 0.9 + 0.1 * vUv.y;  gl_FragColor = vec4(col, 1.0);}");if(!t)return;r.useProgram(t),b(r);var i=r.getUniformLocation(t,"uRes"),o=r.getUniformLocation(t,"uT");r.uniform3f(r.getUniformLocation(t,"uA"),.165,.102,.094),r.uniform3f(r.getUniformLocation(t,"uB"),.294,.18,.169),r.uniform3f(r.getUniformLocation(t,"uC"),.831,.686,.216);var a=Math.min(window.devicePixelRatio||1,window.innerWidth<768?1:1.5);function d(){var s=e.clientWidth,l=e.clientHeight;e.width=Math.max(1,Math.round(s*a)),e.height=Math.max(1,Math.round(l*a)),r.viewport(0,0,e.width,e.height),r.uniform2f(i,e.width,e.height)}d(),window.addEventListener("resize",d,{passive:!0});var u=!1,f=!1,w=performance.now(),h=0;function m(s){if(!u||document.hidden){f=!1;return}r.uniform1f(o,(s-w)/1e3),r.drawArrays(r.TRIANGLE_STRIP,0,4),h=requestAnimationFrame(m)}function p(){f||(f=!0,h=requestAnimationFrame(m))}"IntersectionObserver"in window?new IntersectionObserver(function(s){u=s[0].isIntersecting,u&&p()},{threshold:0}).observe(e):(u=!0,p()),document.addEventListener("visibilitychange",function(){document.hidden||p()}),e.classList.add("is-live")}function F(e){var r=document.createElement("canvas");r.className="liquid-logo",r.setAttribute("aria-hidden","true");var t=r.getContext("webgl",{premultipliedAlpha:!0,alpha:!0,antialias:!1});if(!t)return;var i=P(t,_,"precision mediump float;varying vec2 vUv; uniform sampler2D uTex; uniform float uP; uniform float uT;void main(){  float amp = 1.0 - uP;  vec2 uv = vUv;  float w = sin(uv.y * 18.0 + uT * 6.0) * 0.5 + sin(uv.x * 11.0 - uT * 4.0) * 0.5;  uv += amp * 0.05 * vec2(w, cos(uv.x * 14.0 - uT * 5.0));  vec4 c = texture2D(uTex, uv);  float band = 1.0 - abs(uv.x + uv.y * 0.35 - (uP * 2.2 - 0.6));  float s = smoothstep(0.0, 0.18, band);  c.rgb += vec3(0.85, 0.68, 0.25) * s * 0.4 * c.a;  c.rgb = min(c.rgb, vec3(c.a));  gl_FragColor = c;}");if(!i)return;t.useProgram(i),b(t),t.enable(t.BLEND),t.blendFunc(t.ONE,t.ONE_MINUS_SRC_ALPHA);var o=t.createTexture();t.bindTexture(t.TEXTURE_2D,o),t.pixelStorei(t.UNPACK_PREMULTIPLY_ALPHA_WEBGL,!0),t.texImage2D(t.TEXTURE_2D,0,t.RGBA,t.RGBA,t.UNSIGNED_BYTE,e),t.texParameteri(t.TEXTURE_2D,t.TEXTURE_MIN_FILTER,t.LINEAR),t.texParameteri(t.TEXTURE_2D,t.TEXTURE_MAG_FILTER,t.LINEAR),t.texParameteri(t.TEXTURE_2D,t.TEXTURE_WRAP_S,t.CLAMP_TO_EDGE),t.texParameteri(t.TEXTURE_2D,t.TEXTURE_WRAP_T,t.CLAMP_TO_EDGE);var a=t.getUniformLocation(i,"uP"),d=t.getUniformLocation(i,"uT"),u=e.getBoundingClientRect(),f=Math.min(window.devicePixelRatio||1,2);r.style.left=u.left+"px",r.style.top=u.top+"px",r.style.width=u.width+"px",r.style.height=u.height+"px",r.width=Math.round(u.width*f),r.height=Math.round(u.height*f),t.viewport(0,0,r.width,r.height);var w=e.parentNode;w.appendChild(r),e.classList.add("is-liquid");var h=1.4,m=performance.now();function p(l){return 1-Math.pow(1-l,3)}function s(l){var S=Math.min(1,(l-m)/1e3/h);t.clearColor(0,0,0,0),t.clear(t.COLOR_BUFFER_BIT),t.uniform1f(a,p(S)),t.uniform1f(d,(l-m)/1e3),t.drawArrays(t.TRIANGLE_STRIP,0,4),S<1?requestAnimationFrame(s):(r.remove(),e.classList.remove("is-liquid"))}requestAnimationFrame(s)}function U(){var e=document.querySelectorAll('canvas.shader-bg[data-shader="gradient"]');e.length&&requestAnimationFrame(function(){e.forEach(M)})}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",U):U(),T.classList.add("motion-ready")})();
 ;
