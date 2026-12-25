@@ -523,5 +523,163 @@ const ok = (name) => { pass++; console.log("PASS", name); };
     ok("Google Sheet: one row per order is written on create, paid and feedback; a down sheet never blocks an order; off when not configured");
   }
 
+  // ---- P0 security hardening tests ----
+  {
+    const mkOrder = (extra = {}) => ({
+      action: "createOrder",
+      orderId: "ORD-" + crypto.randomBytes(4).toString("hex").toUpperCase().replace(/[01OI]/g, "A").slice(0, 6),
+      phone: "9459755408",
+      name: "Hardening Test",
+      items: [{ id: "vanilla", size: "1 lb (500 g)", qty: 1 }],
+      delivery: 0,
+      total: 375,
+      ...extra,
+    });
+
+    // 1. Invalid / failed-Turnstile requests must NOT exhaust the global orders-all rate limit
+    sqlite.prepare("DELETE FROM kv WHERE k LIKE 'rl:orders-all:%'").run();
+    const realFetch = globalThis.fetch;
+    let tsVerdict = false;
+    globalThis.fetch = async (u) => {
+      if (String(u).includes("turnstile")) return new Response(JSON.stringify({ success: tsVerdict }), { status: 200 });
+      return new Response("{}", { status: 200 });
+    };
+    const dosEnv = { ...ENVV, RATE_LIMIT_GLOBAL: "2", TURNSTILE_SECRET: "0x4AAAAAAA-dos" };
+    const reqFrom = (ip, body) => handler({
+      httpMethod: "POST",
+      headers: { "content-type": "application/json", "cf-connecting-ip": ip },
+      body: JSON.stringify(body),
+    }, dosEnv);
+    try {
+      // Invalid orderId, bad phone, bad cart, bad total, missing Turnstile, rejected Turnstile
+      assert.strictEqual((await reqFrom("10.0.0.1", mkOrder({ orderId: "BAD-ID" }))).statusCode, 400);
+      assert.strictEqual((await reqFrom("10.0.0.2", mkOrder({ phone: "123" }))).statusCode, 400);
+      assert.strictEqual(parse(await reqFrom("10.0.0.3", mkOrder({ items: [] }))).ok, false);
+      assert.strictEqual(parse(await reqFrom("10.0.0.4", mkOrder({ turnstileToken: "" }))).ok, false);
+      tsVerdict = false;
+      assert.strictEqual(parse(await reqFrom("10.0.0.5", mkOrder({ turnstileToken: "bad-tok" }))).ok, false);
+      tsVerdict = true;
+      assert.strictEqual(parse(await reqFrom("10.0.0.6", mkOrder({ turnstileToken: "ok-tok", total: 1 }))).ok, false);
+
+      // Now 2 genuine valid orders must still succeed, and only the 3rd hits 429
+      const ok1 = await reqFrom("10.0.1.1", mkOrder({ turnstileToken: "ok-1" }));
+      const ok2 = await reqFrom("10.0.1.2", mkOrder({ turnstileToken: "ok-2" }));
+      const blocked3 = await reqFrom("10.0.1.3", mkOrder({ turnstileToken: "ok-3" }));
+      assert.strictEqual(ok1.statusCode, 200);
+      assert.strictEqual(parse(ok1).ok, true, "1st valid order succeeds after invalid/failed-Turnstile spam");
+      assert.strictEqual(ok2.statusCode, 200);
+      assert.strictEqual(parse(ok2).ok, true, "2nd valid order succeeds after invalid/failed-Turnstile spam");
+      assert.strictEqual(blocked3.statusCode, 429, "3rd valid order hits the global hourly cap");
+    } finally {
+      globalThis.fetch = realFetch;
+      sqlite.prepare("DELETE FROM kv WHERE k LIKE 'rl:orders-all:%'").run();
+    }
+    ok("invalid inputs and failed Turnstile checks do not exhaust the global orders-all rate limit");
+
+    // 2. createOrder TOCTOU race: concurrent requests with the same orderId must never overwrite the first order
+    const raceId = "ORD-TOCTOU";
+    const raceCalls = [];
+    globalThis.fetch = async (url, opts) => { raceCalls.push({ url: String(url), opts }); return { ok: true, status: 200 }; };
+    const raceEnv = { ...ENVV, OWNER_EMAIL: "owner@example.in", BREVO_API_KEY: "k", BREVO_SENDER_EMAIL: "s@example.in" };
+    try {
+      const [r1, r2] = (await Promise.all([
+        handler({ httpMethod: "POST", headers: { "content-type": "application/json", "cf-connecting-ip": "10.1.0.1" }, body: JSON.stringify(mkOrder({ orderId: raceId, name: "First Customer", total: 375 })) }, raceEnv),
+        handler({ httpMethod: "POST", headers: { "content-type": "application/json", "cf-connecting-ip": "10.1.0.2" }, body: JSON.stringify(mkOrder({ orderId: raceId, name: "Attacker Overwrite", items: [{ id: "red-velvet", size: "1 lb (500 g)", qty: 1 }], total: 575 })) }, raceEnv),
+      ])).map(parse);
+      assert.strictEqual(r1.ok, true);
+      assert.strictEqual(r2.ok, true);
+      assert.strictEqual([r1.existing, r2.existing].filter(Boolean).length, 1, "exactly one concurrent request sees existing: true");
+      const savedOrder = stored("order:" + raceId);
+      assert.strictEqual(r1.total, savedOrder.total);
+      assert.strictEqual(r2.total, savedOrder.total);
+      const ownerEmails = raceCalls.filter((c) => c.url.includes("brevo"));
+      assert.strictEqual(ownerEmails.length, 1, "only the winning order sends an owner email");
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+    ok("createOrder uses onlyIfNew so concurrent requests with the same orderId never overwrite the existing order");
+
+    // 3. Formula-injection payloads are neutralised for Google Sheet payloads
+    assert.strictEqual(_security.safeSheetCell('=HYPERLINK("https://evil.com","click")'), `'=HYPERLINK("https://evil.com","click")`);
+    assert.strictEqual(_security.safeSheetCell("+cmd|' /C calc'!A0"), `'+cmd|' /C calc'!A0`);
+    assert.strictEqual(_security.safeSheetCell("-1+1"), "'-1+1");
+    assert.strictEqual(_security.safeSheetCell("@SUM(1+1)"), "'@SUM(1+1)");
+    assert.strictEqual(_security.safeSheetCell("\t=1+1"), "'\t=1+1");
+    assert.strictEqual(_security.safeSheetCell("\r=1+1"), "'\r=1+1");
+    assert.strictEqual(_security.safeSheetCell("Normal text"), "Normal text");
+    assert.strictEqual(_security.safeSheetCell(375), 375);
+
+    const sheetPayloads = [];
+    globalThis.fetch = async (url, opts) => {
+      if (String(url).includes("script.google.com")) sheetPayloads.push(JSON.parse(opts.body));
+      return { ok: true, status: 200 };
+    };
+    const sheetEnv = { ...ENVV, SHEET_WEBHOOK_URL: "https://script.google.com/macros/s/TEST/exec", SHEET_WEBHOOK_TOKEN: "tok" };
+    try {
+      const fid = "ORD-FORMUL";
+      const fr = parse(await handler({
+        httpMethod: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(mkOrder({
+          orderId: fid,
+          name: "=HYPERLINK(\"https://evil.com\",\"win\")",
+          address: "+cmd|' /C calc'!A0",
+          notes: "-2+3",
+          message: "@SUM(A1:A2)",
+        })),
+      }, sheetEnv));
+      assert.strictEqual(fr.ok, true, fr.message);
+      assert.strictEqual(sheetPayloads.length, 1);
+      const o = sheetPayloads[0].order;
+      assert.ok(o.name.startsWith("'="), "name formula prefixed with quote: " + o.name);
+      assert.ok(o.address.startsWith("'+"), "address formula prefixed with quote: " + o.address);
+      assert.ok(o.notes.startsWith("'-"), "notes formula prefixed with quote: " + o.notes);
+      assert.strictEqual(o.total, 375, "numeric total stays a number");
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+    ok("formula-injection payloads (=, +, -, @, tab, CR) are neutralised in Google Sheet payloads");
+
+    // 4. Phishing URLs/domains in items[].opt, date, slot, message, notes are stripped from Brevo email bodies
+    const brevoBodies = [];
+    globalThis.fetch = async (url, opts) => {
+      if (String(url).includes("brevo")) brevoBodies.push(JSON.parse(opts.body));
+      return { ok: true, status: 200 };
+    };
+    const mailEnv = { ...ENVV, OWNER_EMAIL: "owner@example.in", BREVO_API_KEY: "k", BREVO_SENDER_EMAIL: "s@example.in" };
+    try {
+      const phishId = "ORD-PHISH2";
+      const pr = parse(await handler({
+        httpMethod: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(mkOrder({
+          orderId: phishId,
+          email: "cust@example.in",
+          items: [
+            { id: "vanilla", size: "1 lb (500 g)", qty: 1 },
+            { id: "candles", size: "Pack of 12", qty: 1, opt: "Visit https://evil.com/steal or www.phish.xyz" },
+          ],
+          date: "2026-12-25 bad.top",
+          slot: "4 PM http://phish.in/go",
+          message: "Happy Bday claim.click/now",
+          notes: "Call www.scam.org <script>",
+        })),
+      }, mailEnv));
+      assert.strictEqual(pr.ok, true, pr.message);
+      assert.strictEqual(brevoBodies.length, 2, "owner and customer emails sent");
+      for (const mail of brevoBodies) {
+        const html = mail.htmlContent;
+        assert.ok(!/evil\.com|phish\.xyz|bad\.top|phish\.in|claim\.click|scam\.org/i.test(html), "no phishing URL or domain in email: " + html);
+        assert.ok(!/<script>/i.test(html), "no script tag in email");
+      }
+      const savedPhish = stored("order:" + phishId);
+      assert.strictEqual(savedPhish.date, "2026-12-25");
+      assert.ok(savedPhish.extras.includes("Candles (Pack of 12) x1 - Visit or"), "non-link option text preserved");
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+    ok("phishing URLs and domains in items[].opt, date, slot, message, and notes are stripped from Brevo emails");
+  }
+
   console.log(`\nAll ${pass} checks passed.`);
 })().catch((e) => { console.error("FAIL:", e.message); process.exit(1); });

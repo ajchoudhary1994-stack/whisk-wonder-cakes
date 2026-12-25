@@ -63,7 +63,6 @@ const JSON_HEADERS = {
 const PAGE_HEADERS = {
   "Content-Type": "text/html; charset=utf-8",
   "Cache-Control": "no-store",
-  "X-Robots-Tag": "noindex, nofollow",
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "no-referrer",
   "X-Frame-Options": "DENY",
@@ -118,11 +117,15 @@ async function store() {
 const now = () => new Date().toISOString();
 const clean = (v, max) => String(v == null ? "" : v).replace(/[\u0000-\u001f]/g, " ").trim().slice(0, max);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-// Customer names end up in emails sent from our domain. Remove links, domains, @ and angle brackets so the form cannot be used to send phishing text.
-const cleanName = (v) => clean(v, 60)
+// Customer-supplied fields that end up in emails sent from our domain must not carry links, domains, @ or angle brackets so the form cannot be used for phishing.
+const stripLinks = (v, max) => clean(v, max)
   .replace(/https?:\/\/\S*/gi, " ").replace(/\bwww\.\S*/gi, " ")
   .replace(/\b[a-z0-9-]+\.(com|in|net|org|xyz|top|info|co|io|link|click|online|site|shop|app|me|ru|cn|tk|ml|ga|cf|gq)\b\S*/gi, " ")
   .replace(/[@<>]/g, " ").replace(/\s+/g, " ").trim();
+const cleanName = (v) => stripLinks(v, 60);
+// Neutralise spreadsheet formula injection (=, +, -, @, tab, CR) before sending strings to Google Sheets.
+const FORMULA_RE = /^[=+\-@\t\r]/;
+const safeSheetCell = (v) => (typeof v === "string" && FORMULA_RE.test(v) ? "'" + v : v);
 const normCode = (v) => String(v || "").trim().toUpperCase();
 const normOrder = (v) => String(v || "").trim().toUpperCase();
 const normPhone = (v) => { const d = String(v || "").replace(/\D/g, ""); return d.length >= 10 ? d.slice(-10) : ""; };
@@ -198,7 +201,7 @@ function priceCart(items) {
     if (!Number.isInteger(qty) || qty < 1 || qty > MAX_QTY) {
       throw new Error("A quantity in your cart is not valid. Please refresh the page and try again.");
     }
-    const opt = clean(it.opt, 60);
+    const opt = stripLinks(it.opt, 60);
     if (Object.prototype.hasOwnProperty.call(CAKE_PER_LB, id)) {
       const n = lbOf(size);
       if (!(n >= 1 && n <= MAX_LB) || lbKey(n) !== size) {
@@ -387,13 +390,15 @@ async function notifyOwner(order, link) {
 async function logToSheet(evt, order) {
   if (!ENV.SHEET_WEBHOOK_URL || !order) return;
   const fb = order.feedback || {};
-  const row = {
+  const rawRow = {
     orderId: order.id, createdAt: order.createdAt, status: order.status, name: order.name, phone: order.phone, email: order.email,
     date: order.date, slot: order.slot, cakes: order.cakes, extras: order.extras, message: order.message, address: order.address,
     notes: order.notes, delivery: order.delivery, discount: order.discount, total: order.total, payment: order.payment,
     usedRewardCode: order.usedRewardCode, paidAt: order.paidAt, rating: fb.rating, feedback: fb.text, occasion: fb.occasion,
     recipient: fb.recipient, relation: fb.relation, rewardCode: order.rewardCode,
   };
+  const row = {};
+  for (const [k, v] of Object.entries(rawRow)) row[k] = safeSheetCell(v);
   try {
     await fetchWithRetry(ENV.SHEET_WEBHOOK_URL, {
       method: "POST",
@@ -580,17 +585,6 @@ const handle = async (event) => {
     return json(429, { ok: false, message: "Too many requests. Please wait a while and try again, or message us on WhatsApp." });
   }
 
-  if (b.action === "createOrder") {
-    if (!(await allowRequest(db, "orders-all", RL_GLOBAL, "all"))) {
-      logEvent("rate_limited", { bucket: "orders-all" });
-      return json(429, { ok: false, message: "We are getting a lot of orders right now. Please message us on WhatsApp to place yours." });
-    }
-    const ip = String((event.headers || {})["cf-connecting-ip"] || "unknown").slice(0, 64);
-    if (!(await turnstileOk(b.turnstileToken, ip))) {
-      return json(200, { ok: false, message: "The security check did not pass. Please wait a moment and try again, or message us on WhatsApp." });
-    }
-  }
-
   switch (b.action) {
     /* Called when the customer places an order.
        The server decides the reward discount, marks the reward code used (once, with this order),
@@ -600,9 +594,6 @@ const handle = async (event) => {
       const phone = normPhone(b.phone);
       if (!ORDER_RE.test(id) || !phone) return json(400, { ok: false, message: "Invalid order" });
 
-      const existing = await db.get("order:" + id);
-      if (existing) return json(200, { ok: true, existing: true, total: existing.total, discount: existing.discount });
-
       // Every price comes from the server list. The browser's totals are only checked, never used.
       let priced;
       try { priced = priceCart(b.items); } catch (e) { return json(200, { ok: false, message: e.message }); }
@@ -611,6 +602,15 @@ const handle = async (event) => {
         return json(200, { ok: false, message: "Delivery charge is not valid. Please refresh the page and try again." });
       }
       const cakeTotal = priced.cakeTotal;
+
+      // Verify Turnstile before checking existing orders or consuming the global hourly order quota.
+      const ip = String(headers["cf-connecting-ip"] || headers["CF-Connecting-IP"] || "unknown").trim().slice(0, 64);
+      if (!(await turnstileOk(b.turnstileToken, ip))) {
+        return json(200, { ok: false, message: "The security check did not pass. Please wait a moment and try again, or message us on WhatsApp." });
+      }
+
+      const existing = await db.get("order:" + id);
+      if (existing) return json(200, { ok: true, existing: true, total: existing.total, discount: existing.discount });
 
       // Reward: read the code first, so nothing is burned if the total check below fails
       const rewardCode = normCode(b.rewardCode);
@@ -640,6 +640,12 @@ const handle = async (event) => {
         return json(200, { ok: false, message: "Prices have changed or the total did not match. Please refresh the page and try again." });
       }
 
+      // Only count valid, Turnstile-verified new orders against the global hourly quota so invalid requests cannot DoS real customers.
+      if (!(await allowRequest(db, "orders-all", RL_GLOBAL, "all"))) {
+        logEvent("rate_limited", { bucket: "orders-all" });
+        return json(429, { ok: false, message: "We are getting a lot of orders right now. Please message us on WhatsApp to place yours." });
+      }
+
       // Mark the reward used, once. Etag stops two orders using the same code at the same moment.
       if (codeFound && codeFound.data.status === "unused") {
         const res = await db.setJSON(
@@ -652,17 +658,7 @@ const handle = async (event) => {
         }
       }
 
-      const order = {
-        id, status: "pending", name: cleanName(b.name), email: cleanEmail(b.email), phone,
-        total: payable, discount, usedRewardCode: rewardCode, delivery,
-        cakes: priced.cakesText, extras: priced.extrasText, items: priced.lines,
-        date: clean(b.date, 20), payment: clean(b.payment, 80), createdAt: now(),
-        address: clean(b.address, 300), slot: clean(b.slot, 60), message: clean(b.message, 120), notes: clean(b.notes, 300),
-      };
-      try {
-        await db.setJSON("order:" + id, order);
-      } catch (err) {
-        // The order was not saved, so give the reward code back (only if this request had just used it).
+      const rollbackCode = async () => {
         if (codeFound && codeFound.data.status === "unused") {
           try {
             const cur = await db.getWithMetadata(codeKey);
@@ -671,7 +667,29 @@ const handle = async (event) => {
             }
           } catch (e) { /* best effort */ }
         }
+      };
+
+      const order = {
+        id, status: "pending", name: cleanName(b.name), email: cleanEmail(b.email), phone,
+        total: payable, discount, usedRewardCode: rewardCode, delivery,
+        cakes: priced.cakesText, extras: priced.extrasText, items: priced.lines,
+        date: stripLinks(b.date, 20), payment: clean(b.payment, 80), createdAt: now(),
+        address: clean(b.address, 300), slot: stripLinks(b.slot, 60), message: stripLinks(b.message, 120), notes: stripLinks(b.notes, 300),
+      };
+      let saved;
+      try {
+        saved = await db.setJSON("order:" + id, order, { onlyIfNew: true });
+      } catch (err) {
+        // The order was not saved, so give the reward code back (only if this request had just used it).
+        await rollbackCode();
         throw err;
+      }
+      if (!saved || !saved.modified) {
+        // Concurrent request with the same orderId won the race. Never overwrite the existing order.
+        await rollbackCode();
+        const winner = await db.get("order:" + id);
+        if (winner) return json(200, { ok: true, existing: true, total: winner.total, discount: winner.discount });
+        return json(409, { ok: false, message: "This order could not be saved. Please try again." });
       }
       logEvent("order_created", { id, total: payable, discount, items: order.items ? order.items.length : undefined });
       const link = await confirmUrl(id);
@@ -767,7 +785,7 @@ const handle = async (event) => {
 };
 
 // Exposed for tests only
-export const _security = { cleanName, turnstileOk, cleanEmail, clientKey, allowRequest, configure, store };
+export const _security = { cleanName, stripLinks, safeSheetCell, turnstileOk, cleanEmail, clientKey, allowRequest, configure, store };
 export const _pricing = { priceCart, CAKE_PER_LB, CAKE_NAMES, QUOTE_ITEMS, QUOTE_NAMES, MAX_LB, MAX_QTY, lbKey };
 
 // Safety net: any unexpected error (for example, the D1 database not being bound) returns a clear JSON
