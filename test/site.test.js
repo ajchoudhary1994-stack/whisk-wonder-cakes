@@ -269,7 +269,7 @@ ok("no base64 images in JavaScript");
   const revBlock = home.slice(revStart, home.indexOf("</section>", revStart));
   assert.ok(revBlock.includes("https://maps.app.goo.gl/9oWqRXAPEYTbpKos5"), "Reviews section links to Google Maps");
   assert.ok(revBlock.includes("https://g.page/r/CZ0mtWwT_jKaEBM/review"), "Reviews section links to Google Review CTA");
-  assert.ok(!/₹50|reward code|discount/i.test(revBlock), "Reviews section must not tie Google reviews to any reward or discount");
+  assert.ok(!/₹30|₹50|₹75|₹100|reward code|discount/i.test(revBlock), "Reviews section must not tie Google reviews to any reward or discount");
   ok("Phase 3: custom cake enquiry, quick WhatsApp enquiry, FSSAI section, and independent Google reviews section OK");
 }
 

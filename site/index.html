@@ -242,7 +242,7 @@
   ]
 }
 </script>
-<link rel="stylesheet" href="css/bundle.css?v=32">
+<link rel="stylesheet" href="css/bundle.css?v=39">
 <link rel="stylesheet" href="css/conversion.css?v=38">
 <script type="application/ld+json">
 {
@@ -366,7 +366,7 @@
    "name": "What are the delivery charges, and is self-pickup available?",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "Home delivery within 10 km of our kitchen in Arla, Palampur is ₹20 for the first 1 km and ₹10 for each additional km (for example, 5 km is ₹60 and 10 km is ₹110). Beyond 10 km, we confirm the delivery charge with you on WhatsApp before baking. Self-pickup from our kitchen near Concrete Plant Arla is always free."
+    "text": "Home delivery is free in Arla and on self-pickup from our kitchen near Concrete Plant Arla. Within 10 km of our kitchen in Arla, Palampur, delivery is ₹50 within 2 km, ₹75 for 2 to 5 km, ₹100 for 5 to 8 km, and ₹120 for 8 to 10 km. Beyond 10 km, we confirm the delivery charge with you on WhatsApp or call before baking."
    }
   },
   {
@@ -799,7 +799,7 @@
             <div class="cc-field cc-full">
               <label for="ccMode">Delivery or Self-Pickup *</label>
               <select id="ccMode" name="mode" required>
-                <option value="Home delivery (Arla / Palampur within 10 km)">Home delivery — Arla / Palampur (within 10 km; ₹20 first km + ₹10/km)</option>
+                <option value="Home delivery (Arla / Palampur within 10 km)">Home delivery — Free in Arla; ₹50–₹120 within 10 km</option>
                 <option value="Self-pickup (Near Concrete Plant Arla, Free)">Self-pickup — Near Concrete Plant Arla, Palampur (Free)</option>
               </select>
             </div>
@@ -902,7 +902,7 @@
           </div>
           
           <div class="hd-result" id="hdResult" role="status" aria-live="polite"></div>
-          <p class="hd-note">Distance is measured in a straight line from our kitchen in Arla, the same way as our 10 km radius. Your location is only used to calculate the distance and is never stored. Delivery: ₹20 for the first 1 km, then ₹10 more for every extra km (5 km = ₹60, 10 km = ₹110). Beyond 10 km, we confirm the charge with you on WhatsApp. Pickup is free.</p>
+          <p class="hd-note">Distance is measured in a straight line from our kitchen in Arla, the same way as our 10 km radius. Your location is only used to calculate the distance and is never stored. Delivery: Free in Arla and on pickup. Within 2 km ₹50, 5 km ₹75, 8 km ₹100, 10 km ₹120. Beyond 10 km we confirm the charge on WhatsApp or call.</p>
         </div>
       </div>
     </div>
@@ -1233,7 +1233,7 @@
         </div>
         <div class="faq-item">
           <button class="faq-q" aria-expanded="false">What are the delivery charges, and is self-pickup available?<span class="faq-icon"></span></button>
-          <div class="faq-a"><p>Home delivery within 10 km of our kitchen in Arla, Palampur is ₹20 for the first 1 km and ₹10 for each additional km (for example, 5 km is ₹60 and 10 km is ₹110). Beyond 10 km, we confirm the delivery charge with you on WhatsApp before baking. Self-pickup from our kitchen near Concrete Plant Arla is always free.</p></div>
+          <div class="faq-a"><p>Home delivery is free in Arla and on self-pickup from our kitchen near Concrete Plant Arla. Within 10 km of our kitchen in Arla, Palampur, delivery is ₹50 within 2 km, ₹75 for 2 to 5 km, ₹100 for 5 to 8 km, and ₹120 for 8 to 10 km. Beyond 10 km, we confirm the delivery charge with you on WhatsApp or call before baking.</p></div>
         </div>
         <div class="faq-item">
           <button class="faq-q" aria-expanded="false">How much advance notice do you need, and what is your cancellation policy?<span class="faq-icon"></span></button>
@@ -1248,7 +1248,7 @@
       <div class="section-head center reveal">
         <span class="eyebrow">Tell Us About Your Celebration</span>
         <h2 class="section-title">Share your celebration &amp; get rewarded</h2>
-        <p class="st-9 section-sub">Tell us who the cake was for and how it went. We'll remember the date so we can wish you next year, and after your order is confirmed you'll get a reward code worth ₹50 OFF, valid on any future order.</p>
+        <p class="st-9 section-sub">Tell us who the cake was for and how it went. We'll remember the date so we can wish you next year, and after your order is confirmed you'll get a reward code worth ₹30 to ₹100 OFF (by cake weight), valid on any future order.</p>
         <svg class="ribbon-underline" viewBox="0 0 96 14"><path d="M2 8c14-10 20 6 34-2s20 6 34-2s20 6 24 0" /></svg>
       </div>
       <div class="celeb-wrap reveal">
@@ -1356,7 +1356,7 @@
           <h3>Thank you for sharing!</h3>
           <p>Here is your reward code. Use it on any future order, any time. Please tap Send on the WhatsApp message that just opened so we receive your details. 🎂</p>
           <div class="celeb-code" id="celebCode">RWD-XXXXXX</div>
-          <p class="celeb-code-note">Use this code on any future order, any time, and get <strong>₹50 OFF</strong>!</p>
+          <p class="celeb-code-note">Use this code on any future order, any time, and get <strong>₹30 to ₹100 OFF (by cake weight)</strong>!</p>
           <div class="celeb-review">
             <h4>Enjoyed your cake? Tell others too.</h4>
             <p id="celebReviewText">A short Google review helps families in Palampur find us. It is optional and has no link to your reward code.</p>
@@ -1538,7 +1538,7 @@
   </div>
   <div class="cart-foot" id="cartFoot">
     <div class="cart-total"><span>To pay now</span><strong id="cartSubtotal">₹0</strong></div>
-    <p class="cart-fine" id="cartFine">Delivery: ₹20 for the first 1 km, then ₹10 more for every extra km (5 km = ₹60, 10 km = ₹110). Beyond 10 km, we confirm the charge with you on WhatsApp. Pickup is free.</p>
+    <p class="cart-fine" id="cartFine">Delivery: Free in Arla and on pickup. Within 2 km ₹50, 5 km ₹75, 8 km ₹100, 10 km ₹120. Beyond 10 km we confirm the charge on WhatsApp or call.</p>
     <button class="btn btn-gold" id="goCheckout" type="button">Proceed to Checkout</button>
   </div>
 
@@ -1552,9 +1552,11 @@
       <div><label for="coEmail">Email (optional, for your order confirmation)</label><input id="coEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>
       <div><label for="coMode">Delivery or pickup</label>
         <select id="coMode"><option value="delivery">Home delivery</option><option value="pickup">Pickup from our kitchen, Arla</option></select></div>
+      <div id="coAreaWrap"><label for="coArea">Delivery area</label>
+        <select id="coArea"><option value="">Select your area</option><option value="0">Arla (free)</option><option value="50">Within 2 km (₹50)</option><option value="75">2 to 5 km (₹75)</option><option value="100">5 to 8 km (₹100)</option><option value="120">8 to 10 km (₹120)</option><option value="far">Above 10 km (confirm on call)</option></select></div>
       <div id="coAddrWrap"><label for="coAddr">Delivery address</label><textarea id="coAddr" autocomplete="street-address" placeholder="House no., village / area, landmark"></textarea></div>
       <div class="st-3" id="coDelWrap">
-        <p class="st-2 sum-note">Delivery: ₹20 for the first 1 km, then ₹10 more for every extra km (5 km = ₹60, 10 km = ₹110). Beyond 10 km we confirm with you on WhatsApp. Pickup is free. We confirm the exact charge with you on WhatsApp after you order.</p>
+        <p class="st-2 sum-note">Delivery: Free in Arla and on pickup. Within 2 km ₹50, 5 km ₹75, 8 km ₹100, 10 km ₹120. Beyond 10 km we confirm the charge on WhatsApp or call.</p>
       </div>
       <div class="co-row">
         <div><label for="coDate">Date</label><input id="coDate" type="date" required></div>
@@ -1615,7 +1617,7 @@
   </div>
 </div>
 
-<script src="js/bundle.js?v=32" defer></script>
+<script src="js/bundle.js?v=39" defer></script>
 <script src="js/conversion.js?v=38" defer></script>
 <nav class="mobile-action-bar" id="mobileActionBar" aria-label="Quick order actions" aria-hidden="true">
   <a class="mab-btn mab-order" href="#shop">Order Now</a>

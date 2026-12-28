@@ -70,7 +70,7 @@ This document records the Phase 3 conversion improvements implemented for **Whis
 
 ## 6. Independent Google Review CTA
 - **Problem**: Customers wanting to leave a Google review from the main homepage only had a small link inside the contact grid or inside the post-order feedback screen.
-- **Why it matters**: Making it effortless for happy local customers to leave a genuine Google review improves local SEO and future conversion, while keeping it strictly independent of the ₹50 feedback reward respects Google review policies and `test/site.test.js`.
+- **Why it matters**: Making it effortless for happy local customers to leave a genuine Google review improves local SEO and future conversion, while keeping it strictly independent of the feedback reward code (₹30 to ₹100 OFF by cake weight) respects Google review policies and `test/site.test.js`.
 - **Evidence**: `test/site.test.js` v34 check enforces no coupling between Google reviews and reward codes.
 - **Solution**:
   - Added a prominent, welcoming **Leave Us a Google Review** button inside `#reviews` linking directly to `https://g.page/r/CZ0mtWwT_jKaEBM/review` with explicit transparency copy and zero mention of any reward or discount.
@@ -89,9 +89,9 @@ This document records the Phase 3 conversion improvements implemented for **Whis
 ---
 
 ## 8. Strengthened Trust Signals & Synced FAQ Section
-- **Problem**: The FAQ section did not explicitly answer two common conversion objections: exact delivery charges (`₹20` first km + `₹10/km`) & free self-pickup, and advance notice / cancellation policy.
+- **Problem**: The FAQ section did not explicitly answer two common conversion objections: exact delivery charges (free in Arla and on pickup; ₹50 within 2 km, ₹75 for 2–5 km, ₹100 for 5–8 km, ₹120 for 8–10 km) & free self-pickup, and advance notice / cancellation policy.
 - **Why it matters**: Answering pricing, delivery fee, pickup, and cancellation objections directly on the page reduces drop-off and speeds up checkout.
-- **Evidence**: `site/index.html` `#faq` previously had 14 items, none detailing the ₹20 + ₹10/km fee structure or cancellation/pickup policy.
+- **Evidence**: `site/index.html` `#faq` previously had 14 items, none detailing the slab delivery fee structure or cancellation/pickup policy.
 - **Solution**:
   - Added a concise **Key Bakery Promises** trust strip above `#faq` (`100% Eggless`, `FSSAI Reg. No. 20926004003936`, `Baked Fresh After Order`, `6–12 Hr Delivery (Within 10 km)`, `Transparent Pricing: ₹375–₹575 / lb`).
   - Added 2 conversion-focused FAQ items and synced the exact 2 matching `Question` entries in the `FAQPage` JSON-LD `mainEntity` array (16 visible `.faq-q` items === 16 JSON-LD `mainEntity` items).
