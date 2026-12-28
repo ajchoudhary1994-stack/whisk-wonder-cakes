@@ -36,7 +36,7 @@ section[id] { scroll-margin-top: 72px; }
 .flow-steps li {
   display: flex; align-items: center; gap: .6rem; padding: .7rem .8rem; border-radius: 14px; cursor: pointer;
   font-size: .85rem; font-weight: 700; color: var(--brown-light); background: rgba(75,46,43,.05);
-  transition: background .4s ease, color .4s ease, transform .4s var(--ease);
+  transition: background .4s cubic-bezier(.22,1,.36,1), color .4s cubic-bezier(.22,1,.36,1), transform .4s var(--ease);
 }
 .flow-steps li span {
   width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0;
@@ -52,7 +52,7 @@ section[id] { scroll-margin-top: 72px; }
 .fl-choices { display: grid; grid-template-columns: repeat(4, 1fr); gap: .9rem; }
 .fl-choice {
   all: unset; box-sizing: border-box; cursor: pointer; border-radius: 18px; overflow: hidden; background: #fff;
-  border: 2px solid transparent; box-shadow: 0 16px 30px -24px rgba(75,46,43,.6); transition: transform .35s var(--ease), border-color .3s ease;
+  border: 2px solid transparent; box-shadow: 0 16px 30px -24px rgba(75,46,43,.6); transition: transform .35s var(--ease), border-color .3s cubic-bezier(.22,1,.36,1);
 }
 .fl-choice:hover { transform: translateY(-4px); }
 .fl-choice:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }

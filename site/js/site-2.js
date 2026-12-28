@@ -4,7 +4,7 @@
   var OWNER_WA = '919459755408';       /* primary WhatsApp */
   var ALT_WA = '918219938169';         /* alternate WhatsApp */
   var EXTRAS_NOTE = 'Payment is taken for cakes only. Bundles and party supplies are added to your order with no payment now. We confirm them on WhatsApp and deliver them together with your cake.';
-  var UPI_ID = '8219938169@axl';   /* used for the Pay Now button (not shown to customers). Blank = hide UPI option */
+  var UPI_ID = '8219938169@axl';   /* PUBLIC: anyone can read this in view-source. Use a business UPI ID, not a personal number. Blank = hide UPI option */
   var UPI_NAME = 'Whisk & Wonder Cakes';
   var STORE_KEY = 'wnw_cart_v2';
   var KITCHEN = { lat: 32.083754, lon: 76.498323 };   /* Our kitchen, Arla */
@@ -93,7 +93,7 @@
       "kind": "party",
       "name": "Metallic Balloons",
       "tag": "Party Store",
-      "desc": "Shiny gold, rose-gold and silver foil balloons — rounds, stars and hearts that make every photo pop.",
+      "desc": "Shiny gold, rose-gold and silver foil balloons, rounds, stars and hearts that make every photo pop.",
       "details": [
         "Gold, rose-gold and silver finishes",
         "Rounds, stars and hearts",
@@ -157,7 +157,7 @@
       "kind": "party",
       "name": "Party Caps & Hats",
       "tag": "Party Store",
-      "desc": "Colourful cone caps and hats for kids and grown-ups — because everyone should wear one.",
+      "desc": "Colourful cone caps and hats for kids and grown-ups, because everyone should wear one.",
       "details": [
         "Colourful cone caps",
         "Sizes for kids and adults",
@@ -190,7 +190,7 @@
       "name": "Birthday Starter",
       "tag": "Simple & sweet",
       "emoji": "🎂",
-      "desc": "Everything for a lovely home birthday — a 1 kg cake with the essentials to set the mood.",
+      "desc": "Everything for a lovely home birthday, a 1 kg cake with the essentials to set the mood.",
       "details": [
         "1 kg cake of your choice",
         "10 pastel balloons",
@@ -215,7 +215,7 @@
       "tag": "Colourful & fun",
       "emoji": "🎈",
       "badge": "Most popular",
-      "desc": "A colourful kids' party in one box — cake, loads of balloons, caps and poppers.",
+      "desc": "A colourful kids' party in one box, cake, loads of balloons, caps and poppers.",
       "details": [
         "1 kg cake of your choice",
         "20 pastel balloons",
@@ -264,7 +264,7 @@
       "name": "Grand Celebration",
       "tag": "For big gatherings",
       "emoji": "🎉",
-      "desc": "Our biggest bundle for milestone birthdays and family functions — a 2 kg cake and the full decor set.",
+      "desc": "Our biggest bundle for milestone birthdays and family functions, a 2 kg cake and the full decor set.",
       "details": [
         "2 kg cake of your choice",
         "10 metallic + 20 pastel balloons",
@@ -303,13 +303,13 @@
       desc: 'Birthdays, promotions, farewells and every small win deserve a cake baked just for the moment.',
       details: ['Baked fresh only after you order', '100% eggless, premium ingredients', 'Any flavour from our menu', 'Name or message on the cake on request'] },
     anniversary: { art: '💞', name: 'Anniversary Cakes', tag: 'Cherish', cta: 'shop',
-      desc: 'Elegant cakes for couples and families — soft cream, rosettes and a finish that looks as good as it tastes.',
+      desc: 'Elegant cakes for couples and families, soft cream, rosettes and a finish that looks as good as it tastes.',
       details: ['Rosette, floral and drip finishes', 'Names and messages piped on request', 'Pairs well with metallic balloons from our Party Store'] },
     wedding: { art: '💍', name: 'Wedding Cakes', tag: 'Forever', cta: 'wa',
       desc: 'Wedding and engagement cakes are made to order. Share the date, number of guests and your design idea on WhatsApp and we will confirm what is possible and the price.',
       details: ['Designed from your reference photo', 'Weight depends on number of guests', 'Please book as early as you can'] },
     kids: { art: '🧸', name: 'Kids Theme Cakes', tag: 'Delight', cta: 'shop',
-      desc: 'Cartoon, colour or character themes for your little one’s big day — made fresh and fun.',
+      desc: 'Cartoon, colour or character themes for your little one’s big day, made fresh and fun.',
       details: ['Theme and colours of your choice', 'Share a reference photo on WhatsApp', 'Add caps, balloons and poppers from the Party Store'] },
     custom: { art: '🎨', name: 'Custom Design Cakes', tag: 'Made for you', cta: 'wa',
       desc: 'Have a design in mind? Share a reference photo or theme and we will recreate it in fondant, buttercream or a semi-naked finish.',
@@ -318,7 +318,7 @@
       desc: 'Big foil numbers and letters to spell out an age, a name or a message.',
       details: ['Numbers and letters on request', 'Gold, rose-gold and silver colours', 'Tell us the name or age and we confirm availability and price'] },
     'cake-toppers': { art: '🎂', name: 'Cake Toppers', tag: 'Available on request', cta: 'wa',
-      desc: 'Toppers for the top of your cake — Happy Birthday, Anniversary, names and themes.',
+      desc: 'Toppers for the top of your cake, Happy Birthday, Anniversary, names and themes.',
       details: ['Message and theme toppers', 'Matches the cake design you order', 'Availability and price confirmed on WhatsApp'] },
     streamers: { art: '🎀', name: 'Streamers & Curtains', tag: 'Available on request', cta: 'wa',
       desc: 'Foil curtains and streamers for a shimmering photo backdrop.',
@@ -481,11 +481,34 @@
     }
     var t = total(), q = hasQuote();
     $('cartSubtotal').textContent = rupee(t);
-    $('cartFine').textContent = q ? EXTRAS_NOTE : 'Delivery: ₹20 for the first 1 km, then ₹10 more for every extra km (5 km = ₹60, 10 km = ₹110). Beyond 10 km, we confirm the charge with you on WhatsApp. Pickup is free.';
+    $('cartFine').textContent = q ? EXTRAS_NOTE : 'Delivery: Free in Arla and on pickup. Within 2 km ₹50, 5 km ₹75, 8 km ₹100, 10 km ₹120. Beyond 10 km we confirm the charge on WhatsApp or call.';
   }
 
   var drawer, overlay;
+  /* ---------- bot check (Cloudflare Turnstile). Paste the public Site Key in index.html: <div id="coTurnstile" data-sitekey="..."> ---------- */
+  var tsId = null, tsLoading = false;
+  function tsKey() { var el = $('coTurnstile'); return el ? (el.getAttribute('data-sitekey') || '') : ''; }
+  function tsToken() { try { return (window.turnstile && tsId !== null) ? (window.turnstile.getResponse(tsId) || '') : ''; } catch (e) { return ''; } }
+  function tsReset() { try { if (window.turnstile && tsId !== null) { window.turnstile.reset(tsId); } } catch (e) { /* ignore */ } }
+  function tsInit() {
+    var key = tsKey();
+    if (!key || tsId !== null || tsLoading) { return; }
+    var draw = function () {
+      if (!window.turnstile || tsId !== null) { return; }
+      tsId = window.turnstile.render('#coTurnstile', { sitekey: key, appearance: 'interaction-only' });
+    };
+    if (window.turnstile) { draw(); return; }
+    tsLoading = true;
+    var s = document.createElement('script');
+    s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    s.async = true; s.defer = true;
+    s.onload = function () { tsLoading = false; draw(); };
+    s.onerror = function () { tsLoading = false; };
+    document.head.appendChild(s);
+  }
+
   function view(name) {
+    if (name === 'viewCheckout') { tsInit(); }
     ['viewCart', 'viewCheckout', 'viewDone'].forEach(function (v) { $(v).classList.toggle('active', v === name); });
     $('cartFoot').style.display = (name === 'viewCart' && cart.length) ? '' : 'none';
     $('cartTitle').textContent = name === 'viewCheckout' ? 'Checkout' : name === 'viewDone' ? 'Order Confirmed' : 'Your Cart';
@@ -555,23 +578,30 @@
   function coErr(msg) { var e = $('coErr'); e.textContent = msg || ''; e.classList.toggle('show', !!msg); if (msg) { e.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }
   /* ---------- delivery: simple rule, charge confirmed on WhatsApp ---------- */
   /* Charge is not calculated on the site. The owner checks the address and confirms the exact
-     charge on WhatsApp (₹20 for the first 1 km, then ₹10 per extra km, beyond 10 km by agreement). */
-  function deliveryPending() { return $('coMode').value === 'delivery'; }
-  function deliveryAmt() { return 0; }
+     charge on WhatsApp (slabs by area, beyond 10 km by agreement). */
+  function areaVal() { return $('coMode').value === 'delivery' ? $('coArea').value : ''; }
+  function deliveryPending() { return areaVal() === 'far'; }
+  function deliveryAmt() { return Number(areaVal()) || 0; }
+  function rewardFor() {
+    var lb = 0;
+    cart.forEach(function (l) { if (!isQuote(l)) lb = Math.max(lb, parseInt(l.size, 10) || 0); });
+    return lb >= 6 ? 100 : lb >= 4 ? 75 : lb >= 2 ? 50 : lb === 1 ? 30 : 0;
+  }
 
   /* Reward codes are checked on the server (functions/api/rewards.js) */
   var appliedReward = null;  /* {code, amount} once the server confirms the code */
-  function discountAmt() { return appliedReward ? Math.min(appliedReward.amount, total()) : 0; }
+  function discountAmt() { return appliedReward ? Math.min(rewardFor(), total()) : 0; }
   function checkRewardCode() {
     var code = $('coCode').value.trim().toUpperCase(), msg = $('coCodeMsg');
     appliedReward = null;
     if (!code) { msg.textContent = ''; fillSummary(); return; }
+    if (code.indexOf('ORD-') === 0) { msg.style.color = '#b23b3b'; msg.textContent = 'This is your order ID. Enter the reward code you got after giving feedback.'; fillSummary(); return; }
     msg.style.color = ''; msg.textContent = 'Checking code…';
     rewardApi('check', { code: code }).then(function (j) {
       if (j && j.valid) {
-        appliedReward = { code: code, amount: j.amount };
+        appliedReward = { code: code };
         msg.style.color = '#2f6b3a';
-        msg.textContent = '✓ ₹' + j.amount + ' OFF will be applied to your cakes.';
+        msg.textContent = (rewardFor() ? '✓ ₹' + rewardFor() + ' OFF will be applied to your cakes.' : 'Reward codes work on cakes only.');
       } else {
         msg.style.color = '#b23b3b';
         msg.textContent = (j && j.message) || 'This code is not valid.';
@@ -584,7 +614,7 @@
   function fillSummary() {
     var t = total(), disc = discountAmt(), dlv = deliveryAmt(), x = hasQuote();
     $('coSummary').innerHTML = cart.map(function (l) { return '<div><span>' + esc(lineLabel(l)) + ' × ' + l.qty + '</span><span>' + (isQuote(l) ? 'On WhatsApp' : rupee(priceOf(l) * l.qty)) + '</span></div>'; }).join('') +
-      (disc ? '<div><span>Reward ' + esc(appliedReward.code) + '</span><span>− ' + rupee(disc) + '</span></div>' : '') + (dlv ? '<div><span>Delivery</span><span>+ ' + rupee(dlv) + '</span></div>' : (deliveryPending() ? '<div><span>Delivery</span><span>To confirm on WhatsApp</span></div>' : '')) + '<div class="sum-total"><span>Pay now</span><span>' + rupee(t - disc + dlv) + '</span></div>' + (x ? '<p class="sum-note">' + esc(EXTRAS_NOTE) + '</p>' : '');
+      (disc ? '<div><span>Reward ' + esc(appliedReward.code) + '</span><span>− ' + rupee(disc) + '</span></div>' : '') + (dlv ? '<div><span>Delivery</span><span>+ ' + rupee(dlv) + '</span></div>' : '<div><span>Delivery</span><span>' + (deliveryPending() ? 'To confirm on WhatsApp / call' : $('coMode').value === 'pickup' || areaVal() === '0' ? 'Free' : 'Select your area') + '</span></div>') + '<div class="sum-total"><span>Pay now</span><span>' + rupee(t - disc + dlv) + '</span></div>' + (x ? '<p class="sum-note">' + esc(EXTRAS_NOTE) + '</p>' : '');
     var upiOk = !!UPI_ID && (t - disc + dlv) > 0;
     $('payUpiOpt').hidden = !upiOk;
     var cur = document.querySelector('input[name="pay"]:checked');
@@ -664,10 +694,12 @@
     if (f.name.length < 2) { coErr('Please enter your name.'); return; }
     if (!/^[0-9+\s-]{10,15}$/.test(f.phone)) { coErr('Please enter a valid phone number.'); return; }
     if (f.mode === 'delivery' && f.addr.length < 8) { coErr('Please enter your full delivery address.'); return; }
+    if (f.mode === 'delivery' && !areaVal()) { coErr('Please select your delivery area.'); return; }
     if (!f.date) { coErr('Please choose a delivery / pickup date.'); return; }
+    if (tsKey() && !tsToken()) { coErr('The security check is still loading. Please wait a moment and tap Place Order again, or message us on WhatsApp.'); return; }
     var cakes = cart.filter(function (l) { return !isQuote(l); }), extras = cart.filter(isQuote);
     var o = {
-      id: newOrderId(), f: f, total: total(), discount: 0, delivery: 0, deliveryPending: deliveryPending(), deliveryKm: 0, extras: extras.length > 0,
+      id: newOrderId(), f: f, total: total(), discount: 0, delivery: deliveryAmt(), deliveryPending: deliveryPending(), deliveryKm: 0, extras: extras.length > 0,
       cakesText: cakes.map(function (l) { return lineLabel(l) + ' x' + l.qty; }).join(', '),
       extrasText: extras.map(function (l) { return lineLabel(l) + ' x' + l.qty; }).join(', '),
       lines: cart.map(function (l) { return { label: lineLabel(l), qty: l.qty, amount: priceOf(l) * l.qty }; })
@@ -679,7 +711,7 @@
     rewardApi('check', { code: f.code.toUpperCase() }).then(function (j) {
       btn.disabled = false;
       if (!j || !j.valid) { coErr((j && j.message) || 'This reward code could not be used. Please check it or remove it.'); return; }
-      o.discount = Math.min(j.amount, o.total);
+      o.discount = Math.min(rewardFor(), o.total);
       o.total = o.total - o.discount;
       o.f.code = f.code.toUpperCase();
       placeOrder(o, f);
@@ -714,13 +746,14 @@
     if (window.WWFx) { WWFx.spin(btn); }
     var saveErr = 'We could not place your order right now. Please try again, or message us on WhatsApp.';
     rewardApi('createOrder', {
-      orderId: o.id, name: f.name, phone: f.phone, email: f.email,
+      orderId: o.id, turnstileToken: tsToken(), name: f.name, phone: f.phone, email: f.email,
       items: cart.map(function (l) { return { id: l.id, size: l.size, qty: l.qty, opt: l.opt || '' }; }),
       total: o.total, delivery: o.delivery,
       rewardCode: o.f.code ? o.f.code.toUpperCase() : '',
       cakes: o.cakesText, extras: o.extrasText, date: f.date, payment: payLine,
-      address: f.mode === 'pickup' ? 'PICKUP' : f.addr, slot: f.slot, message: f.msg, notes: f.notes
+      address: f.mode === 'pickup' ? 'PICKUP' : '[' + $('coArea').options[$('coArea').selectedIndex].text + '] ' + f.addr, slot: f.slot, message: f.msg, notes: f.notes
     }).then(function (j) {
+      tsReset();
       if (!j || !j.ok) {
         if (window.WWFx) { WWFx.reset(btn); }
         btn.disabled = false;
@@ -731,6 +764,7 @@
       var go = function () { if (window.WWFx) { WWFx.reset(btn); } btn.disabled = false; finish(o, payLine, status); };
       if (window.WWFx) { WWFx.success(btn, 'Order placed! We will confirm on WhatsApp.', go); } else { go(); }
     }).catch(function () {
+      tsReset();
       if (window.WWFx) { WWFx.reset(btn); }
       btn.disabled = false;
       coErr(saveErr);
@@ -752,7 +786,7 @@
     var inside = d <= RADIUS_KM;
     var title = inside ? 'Yes, we deliver to you!' : 'Outside our 10 km radius, but you can still order';
     var body = inside
-      ? 'You are about ' + dTxt + ' km from our kitchen in Arla (straight-line), inside our ' + RADIUS_KM + ' km home-delivery radius. Delivery charge: ₹20 for the first 1 km, then ₹10 for each extra km. We confirm the final charge on WhatsApp.'
+      ? 'You are about ' + dTxt + ' km from our kitchen in Arla (straight-line), inside our ' + RADIUS_KM + ' km home-delivery radius. ' + (d <= 2 ? 'Delivery charge: ₹50.' : d <= 5 ? 'Delivery charge: ₹75.' : d <= 8 ? 'Delivery charge: ₹100.' : 'Delivery charge: ₹120.') + ' Free within Arla.'
       : 'You are about ' + dTxt + ' km from our kitchen (straight-line). Your order can still be placed. We will confirm the delivery charge with you on WhatsApp.';
     var msg = 'Hi Whisk & Wonder, delivery check: ' + label + ' is about ' + dTxt + ' km from your kitchen. Please confirm delivery.';
     var mapLink = 'https://www.google.com/maps/search/?api=1&query=' + lat + ',' + lon;
@@ -768,7 +802,7 @@
     var r = $('hdResult'); r.className = 'hd-result show ok';
     var msg = 'Hi Whisk & Wonder, delivery check: ' + label + ' (Arla area). Please confirm delivery.';
     r.innerHTML = '<h4>Yes, we deliver to you!</h4>' +
-      '<p>' + esc('Arla is our home area, inside our ' + RADIUS_KM + ' km home-delivery radius. Delivery charge: ₹20 for the first 1 km, then ₹10 for each extra km. We confirm the exact charge with you on WhatsApp.') + '</p>' +
+      '<p>' + esc('Arla is our home area, inside our ' + RADIUS_KM + ' km home-delivery radius. Delivery in Arla is free.') + '</p>' +
       '<p class="hd-place">Checked for: ' + esc(label) + '.</p>' +
       '<div class="hd-acts"><a class="btn btn-gold" href="#shop">Order Now</a>' +
       '<a class="btn btn-dark js-contact" data-contact="wa" data-msg="' + esc(msg) + '" href="https://wa.me/' + OWNER_WA + '">Confirm on WhatsApp</a></div>';
@@ -894,7 +928,9 @@
     $('goCheckout').addEventListener('click', function () { fillSummary(); coErr(''); view('viewCheckout'); });
     $('coBack').addEventListener('click', function () { view('viewCart'); });
     $('coForm').addEventListener('submit', onPlace);
+    $('coArea').addEventListener('change', fillSummary);
     $('coMode').addEventListener('change', function () {
+      $('coAreaWrap').hidden = this.value !== 'delivery';
       var pick = this.value === 'pickup';
       $('coAddrWrap').style.display = pick ? 'none' : '';
       $('coDelWrap').style.display = pick ? 'none' : '';

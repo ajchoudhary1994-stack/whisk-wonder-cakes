@@ -42,7 +42,7 @@
 .pl-row {
   flex: 1; display: flex; align-items: center; justify-content: space-between; gap: .7rem;
   width: 100%; padding: .95rem .25rem; margin: 0; background: none; border: 0; cursor: pointer;
-  font: inherit; color: inherit; text-align: left; border-radius: 10px; transition: background .25s ease, padding .25s ease;
+  font: inherit; color: inherit; text-align: left; border-radius: 10px; transition: background .25s cubic-bezier(.22,1,.36,1), padding .25s cubic-bezier(.22,1,.36,1);
 }
 .pl-row:hover, .pl-row:focus-visible { background: rgba(212,175,55,.1); padding-left: .6rem; }
 .pl-row:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }

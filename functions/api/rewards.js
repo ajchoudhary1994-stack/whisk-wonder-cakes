@@ -14,30 +14,34 @@
 //     REWARDS_SECRET   required (Secret). Long random text (40+ characters). Keep it secret.
 //     NTFY_TOPIC       optional. ntfy topic for phone alerts. Use a long random name.
 //     NTFY_TOKEN       optional. ntfy access token, so only you can read the topic.
-//     REWARD_AMOUNT    optional. Rupees off per reward code (default 50).
 //     SITE_URL         optional. Default https://www.whiskandwondercakes.in
 //     OWNER_EMAIL, BREVO_API_KEY, BREVO_SENDER_EMAIL   optional. Email alerts.
+//     TURNSTILE_SECRET   recommended (Secret). Cloudflare Turnstile secret key. When set, every new order must pass the check.
+//     RATE_LIMIT_GLOBAL  optional. Max new orders per hour from everyone together (default 60).
+//     SHEET_WEBHOOK_URL  optional. Google Apps Script web app URL that writes each order to a Google Sheet.
+//     SHEET_WEBHOOK_TOKEN optional. Shared password the Apps Script checks (set the same value in both places).
+//     PAID_LINK_DAYS     optional. Days the owner confirm page stays open after payment (default 14).
+//     REWARD_BIND_PHONE  optional. Set to "off" to let a reward code be used with any phone number.
 
 const CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no O/0/I/1
 // Settings are read from the request's environment (see configure below)
 let ENV = {};
-let AMOUNT = 50;
 let SITE = "https://www.whiskandwondercakes.in";
 let SECRET = "";
 let RL_ORDERS = 20;   // orders per IP per hour
 let RL_OTHER = 120;   // other API calls per IP per hour
 let RL_CHECK = 15;    // reward code checks per IP per hour (stops guessing)
+let RL_GLOBAL = 60;   // orders per hour across ALL visitors (stops botnets that rotate IPs)
 const RL_MAIL = 3;    // customer emails per email address per hour
 function configure(env) {
   ENV = env || {};
-  const configuredAmount = Number(ENV.REWARD_AMOUNT || 50);
-  AMOUNT = Number.isSafeInteger(configuredAmount) && configuredAmount > 0 && configuredAmount <= MAX_TOTAL ? configuredAmount : 50;
   SITE = (ENV.SITE_URL || "https://www.whiskandwondercakes.in").replace(/\/$/, "");
   SECRET = ENV.REWARDS_SECRET || "";
   const limit = (value, fallback) => Number.isSafeInteger(Number(value)) && Number(value) >= 1 && Number(value) <= 10000 ? Number(value) : fallback;
   RL_ORDERS = limit(ENV.RATE_LIMIT_ORDERS, 20);
   RL_OTHER = limit(ENV.RATE_LIMIT_OTHER, 120);
   RL_CHECK = limit(ENV.RATE_LIMIT_CHECK, 15);
+  RL_GLOBAL = limit(ENV.RATE_LIMIT_GLOBAL, 60);
 }
 const ORDER_RE = /^ORD-[A-Z2-9]{6}$/;
 const CODE_RE = /^RWD-[A-Z2-9]{6}$/;
@@ -110,6 +114,11 @@ async function store() {
 const now = () => new Date().toISOString();
 const clean = (v, max) => String(v == null ? "" : v).replace(/[\u0000-\u001f]/g, " ").trim().slice(0, max);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+// Customer names end up in emails sent from our domain. Remove links, domains, @ and angle brackets so the form cannot be used to send phishing text.
+const cleanName = (v) => clean(v, 60)
+  .replace(/https?:\/\/\S*/gi, " ").replace(/\bwww\.\S*/gi, " ")
+  .replace(/\b[a-z0-9-]+\.(com|in|net|org|xyz|top|info|co|io|link|click|online|site|shop|app|me|ru|cn|tk|ml|ga|cf|gq)\b\S*/gi, " ")
+  .replace(/[@<>]/g, " ").replace(/\s+/g, " ").trim();
 const normCode = (v) => String(v || "").trim().toUpperCase();
 const normOrder = (v) => String(v || "").trim().toUpperCase();
 const normPhone = (v) => { const d = String(v || "").replace(/\D/g, ""); return d.length >= 10 ? d.slice(-10) : ""; };
@@ -164,7 +173,13 @@ const QUOTE_NAMES = {
 const MAX_LB = 10;          // heaviest cake on the picker (5 kg)
 const MAX_QTY = 20;         // per cart line, as on the site
 const MAX_LINES = 30;
-const MAX_DELIVERY = 110;   // rupees; the site's delivery table tops out at 10 km = Rs 110
+// Arla/pickup free, then 2 km 50, 5 km 75, 8 km 100, 10 km 120. Beyond 10 km: 0 here, confirmed by phone.
+const DELIVERY_CHARGES = [0, 50, 75, 100, 120];
+// Reward by the heaviest cake in the order (lb). Keep in sync with site/js/site-2.js.
+const rewardFor = (lines) => {
+  const lb = Math.max(0, ...lines.map((l) => (l.amount ? lbOf(l.size) : 0)));
+  return lb >= 6 ? 100 : lb >= 4 ? 75 : lb >= 2 ? 50 : lb === 1 ? 30 : 0;
+};
 
 const lbKey = (n) => n + " lb (" + (n === 1 ? "500 g" : (n / 2) + " kg") + ")";
 const lbOf = (key) => { const m = /^(\d+) lb \(/.exec(String(key || "")); return m ? parseInt(m[1], 10) : 0; };
@@ -253,6 +268,20 @@ async function fetchWithRetry(url, opts) {
     } finally { clearTimeout(timer); }
     await new Promise((r) => setTimeout(r, 300));
   }
+}
+
+// Cloudflare Turnstile: proves a real browser filled the form. Skipped (with a log line) only when TURNSTILE_SECRET is not set.
+async function turnstileOk(token, ip) {
+  if (!ENV.TURNSTILE_SECRET) { console.warn("TURNSTILE_SECRET not set: bot check skipped"); return true; }
+  const t = String(token || "");
+  if (!t || t.length > 2048) return false;
+  try {
+    const f = new URLSearchParams({ secret: ENV.TURNSTILE_SECRET, response: t });
+    if (ip && ip !== "unknown") f.set("remoteip", ip);
+    const res = await fetchWithRetry("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body: f });
+    const j = await res.json();
+    return !!(j && j.success === true);
+  } catch (e) { logEvent("turnstile_error", { error: e && e.name }); return false; }
 }
 
 // One JSON line per business event, with no names, phones, emails or addresses (safe to keep in Cloudflare logs).
@@ -353,6 +382,29 @@ async function notifyOwner(order, link) {
   } catch (e) { logEvent("ntfy_failed", { error: e && e.name }); /* alert failed, the order is still saved */ }
 }
 
+// ---------- Order sheet (Google Sheets) ----------
+// Optional. When SHEET_WEBHOOK_URL is set, every order is written to a Google Sheet by a small Apps Script (see
+// GOOGLE-SHEET-SETUP.md). One row per order: created, then updated when payment is confirmed and when feedback arrives.
+// The script finds the row by order id, so a retry never makes a duplicate. A sheet problem never blocks an order.
+async function logToSheet(evt, order) {
+  if (!ENV.SHEET_WEBHOOK_URL || !order) return;
+  const fb = order.feedback || {};
+  const row = {
+    orderId: order.id, createdAt: order.createdAt, status: order.status, name: order.name, phone: order.phone, email: order.email,
+    date: order.date, slot: order.slot, cakes: order.cakes, extras: order.extras, message: order.message, address: order.address,
+    notes: order.notes, delivery: order.delivery, discount: order.discount, total: order.total, payment: order.payment,
+    usedRewardCode: order.usedRewardCode, paidAt: order.paidAt, rating: fb.rating, feedback: fb.text, occasion: fb.occasion,
+    recipient: fb.recipient, relation: fb.relation, rewardCode: order.rewardCode,
+  };
+  try {
+    await fetchWithRetry(ENV.SHEET_WEBHOOK_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ token: ENV.SHEET_WEBHOOK_TOKEN || "", event: evt, order: row }),
+    });
+  } catch (e) { logEvent("sheet_failed", { id: order.id, error: e && e.name }); /* the order is still saved */ }
+}
+
 // ---------- Owner confirm pages ----------
 
 const BTN = "display:inline-block;background:#c9a441;color:#2a1d18;padding:.8rem 1.1rem;border-radius:999px;text-decoration:none;font-weight:600;border:0;font-size:1rem;cursor:pointer";
@@ -404,11 +456,16 @@ ${orderDetails(order)}
 // createdAt is stored as an ISO date string by now(); older/other data may hold milliseconds, so accept both.
 const createdMs = (order) => (typeof order.createdAt === "number" ? order.createdAt : Date.parse(order.createdAt));
 const linkExpired = (order) => {
+  if (order.status === "paid") {
+    // After payment the page still shows the customer's name, phone and address, so it closes after PAID_LINK_DAYS (default 14).
+    const p = Date.parse(order.paidAt);
+    return Number.isFinite(p) && Date.now() - p > (Math.max(1, Number(ENV.PAID_LINK_DAYS) || 14)) * 86400000;
+  }
   const t = createdMs(order);
-  return order.status !== "paid" && Number.isFinite(t) && t > 0 &&
+  return Number.isFinite(t) && t > 0 &&
     Date.now() - t > (Math.max(1, Number(ENV.CONFIRM_TTL_DAYS) || 30)) * 86400000;
 };
-const expiredPage = () => page(410, pageShell("Link expired", "<p>This confirm link has expired. Open the order in your records and confirm it on WhatsApp.</p>"));
+const expiredPage = () => page(410, pageShell("Link expired", "<p>This link has expired to protect customer details. Use your order records or WhatsApp instead.</p>"));
 
 async function confirmPage(q) {
   const id = normOrder(q.id);
@@ -442,6 +499,7 @@ async function confirmSubmit(idRaw, s) {
       order = paidOrder;
       logEvent("order_paid", { id });
       justConfirmed = true;
+      await logToSheet("paid", order);
       await sendEmail(order.email, order.name, "Payment received for order " + id, paymentConfirmedEmail(order));
     } else {
       // Another click won the race. Reload and never send a second payment-confirmation email.
@@ -524,6 +582,17 @@ const handle = async (event) => {
     return json(429, { ok: false, message: "Too many requests. Please wait a while and try again, or message us on WhatsApp." });
   }
 
+  if (b.action === "createOrder") {
+    if (!(await allowRequest(db, "orders-all", RL_GLOBAL, "all"))) {
+      logEvent("rate_limited", { bucket: "orders-all" });
+      return json(429, { ok: false, message: "We are getting a lot of orders right now. Please message us on WhatsApp to place yours." });
+    }
+    const ip = String((event.headers || {})["cf-connecting-ip"] || "unknown").slice(0, 64);
+    if (!(await turnstileOk(b.turnstileToken, ip))) {
+      return json(200, { ok: false, message: "The security check did not pass. Please wait a moment and try again, or message us on WhatsApp." });
+    }
+  }
+
   switch (b.action) {
     /* Called when the customer places an order.
        The server decides the reward discount, marks the reward code used (once, with this order),
@@ -540,7 +609,7 @@ const handle = async (event) => {
       let priced;
       try { priced = priceCart(b.items); } catch (e) { return json(200, { ok: false, message: e.message }); }
       const delivery = Number(b.delivery);
-      if (!Number.isInteger(delivery) || delivery < 0 || delivery > MAX_DELIVERY) {
+      if (!DELIVERY_CHARGES.includes(delivery)) {
         return json(200, { ok: false, message: "Delivery charge is not valid. Please refresh the page and try again." });
       }
       const cakeTotal = priced.cakeTotal;
@@ -558,7 +627,12 @@ const handle = async (event) => {
         if (codeFound.data.status !== "unused" && codeFound.data.orderId !== id) {
           return json(200, { ok: false, message: "This reward code has already been used." });
         }
-        discount = Math.min(money(codeFound.data.amount) || AMOUNT, cakeTotal);
+        // A code belongs to the phone number of the order it was earned on (set REWARD_BIND_PHONE=off to allow any phone).
+        if (ENV.REWARD_BIND_PHONE !== "off" && codeFound.data.phone && normPhone(codeFound.data.phone) !== phone) {
+          return json(200, { ok: false, message: "This reward code belongs to a different phone number. Please use the phone number from your earlier order, or message us on WhatsApp." });
+        }
+        discount = Math.min(rewardFor(priced.lines), cakeTotal);
+        if (!discount) return json(200, { ok: false, message: "Reward codes work on cakes only. Please add a cake or remove the code." });
       }
 
       const payable = Math.max(0, cakeTotal - discount) + delivery;
@@ -582,7 +656,7 @@ const handle = async (event) => {
       }
 
       const order = {
-        id, status: "pending", name: clean(b.name, 60), email: cleanEmail(b.email), phone,
+        id, status: "pending", name: cleanName(b.name), email: cleanEmail(b.email), phone,
         total: payable, discount, usedRewardCode: rewardCode, delivery,
         cakes: priced.cakesText, extras: priced.extrasText, items: priced.lines,
         date: clean(b.date, 20), payment: clean(b.payment, 80), createdAt: now(),
@@ -605,6 +679,7 @@ const handle = async (event) => {
       logEvent("order_created", { id, total: payable, discount, items: order.items ? order.items.length : undefined });
       const link = await confirmUrl(id);
       await notifyOwner(order, link);
+      await logToSheet("created", order);
       await sendEmail(ENV.OWNER_EMAIL, "Owner", "New order " + id + " from " + order.name, ownerOrderEmail(order, link));
       // The customer email goes to whatever address was typed, so cap it per address. Otherwise the order form
       // could be used to send unwanted mail to someone else's inbox. The order itself is saved either way.
@@ -646,7 +721,7 @@ const handle = async (event) => {
       let code = "", reserved = false;
       for (let attempt = 0; attempt < 5 && !reserved; attempt++) {
         code = makeCode();
-        const reservation = await db.setJSON("code:" + code, { status: "unused", orderId: id, phone: found.data.phone, amount: AMOUNT, createdAt: now() }, { onlyIfNew: true });
+        const reservation = await db.setJSON("code:" + code, { status: "unused", orderId: id, phone: found.data.phone, createdAt: now() }, { onlyIfNew: true });
         reserved = !!(reservation && reservation.modified);
       }
       if (!reserved) return json(503, { ok: false, message: "We could not issue your reward right now. Please try again." });
@@ -671,6 +746,7 @@ const handle = async (event) => {
       await sendEmail(ENV.OWNER_EMAIL, "Owner", "Feedback for order " + id + " (" + rating + " stars)",
         `<div style="font-family:Arial,sans-serif;color:#3b2a24;line-height:1.5"><h2 style="margin:0 0 .4rem">Feedback for order ${esc(id)}</h2><ul><li><b>Name:</b> ${esc(order.name)}</li><li><b>Rating:</b> ${esc(rating)} of 5</li><li><b>Occasion:</b> ${esc(clean(b.occasion, 80) || "-")}</li><li><b>Feedback:</b> ${esc(clean(b.feedback, 1000) || "-")}</li><li><b>Reward code issued:</b> ${esc(code)}</li></ul></div>`);
       logEvent("reward_issued", { id });
+      await logToSheet("feedback", updatedOrder);
       return json(200, { ok: true, code });
     }
     /* Checkout: is this reward code usable? (read only) */
@@ -680,7 +756,7 @@ const handle = async (event) => {
       const rec = await db.get("code:" + code);
       if (!rec) return json(200, { valid: false, message: "This code is not valid." });
       if (rec.status !== "unused") return json(200, { valid: false, message: "This code has already been used." });
-      return json(200, { valid: true, amount: rec.amount || AMOUNT });
+      return json(200, { valid: true });
     }
 
     /* Removed: this action could mark any reward code as used without proof of ownership.
@@ -694,7 +770,7 @@ const handle = async (event) => {
 };
 
 // Exposed for tests only
-export const _security = { cleanEmail, clientKey, allowRequest, configure, store };
+export const _security = { cleanName, turnstileOk, cleanEmail, clientKey, allowRequest, configure, store };
 export const _pricing = { priceCart, CAKE_PER_LB, CAKE_NAMES, QUOTE_ITEMS, QUOTE_NAMES, MAX_LB, MAX_QTY, lbKey };
 
 // Safety net: any unexpected error (for example, the D1 database not being bound) returns a clear JSON
@@ -744,7 +820,10 @@ export async function onRequest(context) {
       // A browser always sends Origin on a cross-site POST. Only our own site may call this API.
       let sameSite = false;
       try { sameSite = new URL(origin).host === url.host; } catch (e) { /* bad Origin header */ }
-      if (!sameSite) return new Response('{"ok":false,"message":"Forbidden"}', { status: 403, headers: JSON_HEADERS });
+      // Some browsers and mail apps send Origin "null" on our own confirm form (opaque origin after a redirect).
+      // Accept it only when the browser says the request is same-origin. Cross-site requests are still refused.
+      const opaqueSameSite = origin === "null" && headers["sec-fetch-site"] === "same-origin";
+      if (!sameSite && !opaqueSameSite) return new Response('{"ok":false,"message":"Forbidden"}', { status: 403, headers: JSON_HEADERS });
     }
     if (Number(headers["content-length"] || 0) > MAX_BODY) return new Response('{"ok":false,"message":"Request too large"}', { status: 413, headers: JSON_HEADERS });
     const contentType = String(headers["content-type"] || "").toLowerCase();

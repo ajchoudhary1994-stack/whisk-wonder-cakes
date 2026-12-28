@@ -1,0 +1,50 @@
+/* v32: calmer hero CTAs, balanced text wrapping, 44px touch targets */
+.eyebrow{text-wrap:balance}
+.hero-title,.section-title{text-wrap:balance}
+.hero-sub,.section-sub,.footer-quote{text-wrap:pretty}
+.hero-actions{align-items:center}
+.btn-quiet{background:transparent;border:0;box-shadow:none;color:var(--ivory);min-height:44px;padding:.75rem .5rem;text-decoration:underline;text-decoration-color:rgba(212,175,55,.6);text-underline-offset:.4em;-webkit-backdrop-filter:none;backdrop-filter:none;transition:color .3s cubic-bezier(.22,1,.36,1),text-decoration-color .3s cubic-bezier(.22,1,.36,1)}
+.btn-quiet:after{display:none}
+.btn-quiet:hover{color:var(--gold-soft);text-decoration-color:var(--gold);transform:none}
+.hero-actions .btn-quiet{animation:heroFade .3s ease-out 1.18s backwards}
+.size-plus{width:44px;height:44px}
+.chip,.map-btn,.back-to-top,.cart-x{min-height:44px}
+.back-to-top,.cart-x{min-width:44px}
+.social-row a{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+.footer ul a,.footer-bottom a,.footer button{display:inline-flex;align-items:center;min-height:44px}
+@media (prefers-reduced-motion:reduce){.btn-quiet{transition:none;animation:none}}
+.hero-actions .btn-quiet{padding-inline:0}
+.footer li{margin-block:0}.footer-bottom a{padding-inline:0}
+/* Feedback link mode: only the feedback form is shown */
+.fb-back{display:none}
+.fb-only main>*:not(#celebration),.fb-only .nav-links,.fb-only .nav-right,.fb-only .mobile-menu,.fb-only .footer,.fb-only .call-float,.fb-only .whatsapp-float,.fb-only .back-to-top,.fb-only .ww-buddy,.fb-only .progress-ribbon{display:none!important}
+.fb-only .fb-back{display:block;text-align:center;padding:0 0 3rem}
+.fb-only .fb-home{display:inline-flex;align-items:center;min-height:44px;color:var(--brown);text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:.4em}
+.fb-only #celebration{min-height:100vh}
+/* Google review card on the thank you screen */
+.celeb-review{margin-top:1.5rem;padding:1.25rem;border:1px solid rgba(212,175,55,.45);border-radius:16px;background:rgba(255,253,248,.6);text-align:center}
+.celeb-review h4{font-family:inherit;font-size:1.05rem;font-weight:700;color:var(--brown);margin:0 0 .4rem}
+.celeb-review p{font-size:.9rem;color:var(--brown);opacity:.85;margin:0 0 1rem;text-wrap:pretty}
+/* Google review button inside the feedback form */
+.celeb-gform{margin-top:1.25rem;padding:1rem;border:1.5px solid var(--gold);border-radius:16px;background:rgba(212,175,55,.12);text-align:center}
+.celeb-gform-title{margin:0 0 .75rem;font-weight:700;color:var(--brown);text-wrap:balance}
+.celeb-gform-btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;width:100%}
+.hero-actions .btn-quiet{margin-inline:.5rem}
+/* Hero: no tall empty space on desktop mode phones and tablets */
+@media (min-width:700px){.hero{min-height:min(100svh,56.25vw)!important}}
+/* Header: keep the logo and menu on one line each */
+.logo-word,.nav-links a{white-space:nowrap}
+@media (min-width:769px) and (max-width:1180px){.nav-links{gap:.7rem}.nav-links a{font-size:.78rem}.logo-word{font-size:1rem}.logo-img{width:44px;height:44px}.nav-right .btn{padding-inline:.8rem;font-size:.8rem}}
+@media (min-width:700px){.hero-content{padding-top:8rem!important}}
+/* Phone: WhatsApp button first, then Call now and View collection one under the other */
+/* (removed: the hero has one button now) */
+/* Phone: hero badges in one column, one under the other */
+@media (max-width:699px){.hero-badges{display:flex;flex-direction:column;align-items:flex-start;gap:.55rem}}
+
+/* Phone: the signature section button sits in the centre, under the centred text */
+@media (max-width:699px){.signature .hero-actions{justify-content:center}}
+/* Footer legal links: one row, same height, same baseline */
+.footer-legal{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:0 1.5rem}
+.footer-legal a,.footer-legal button{display:inline-flex;align-items:center;min-height:44px;margin:0;padding:0;font:inherit;line-height:1.2;color:inherit;background:none;border:0;text-decoration:underline;cursor:pointer}
+/* Phone: leave room under the footer links so the floating call and WhatsApp buttons never cover them */
+@media (max-width:699px){.footer-legal{padding-right:5.5rem;padding-bottom:6rem}}

@@ -26,7 +26,7 @@ const d1 = {
 const SECRET = "test-secret-0123456789012345678901234567890123";
 // Real limits are per client per hour. The tests make many calls from one (unknown) client, so raise them here.
 // The rate-limit behaviour itself is tested directly below with allowRequest().
-const ENVV = { REWARDS_SECRET: SECRET, RATE_LIMIT_ORDERS: "1000", RATE_LIMIT_OTHER: "1000", DB: d1 };
+const ENVV = { REWARDS_SECRET: SECRET, RATE_LIMIT_ORDERS: "1000", RATE_LIMIT_OTHER: "1000", RATE_LIMIT_GLOBAL: "10000", DB: d1 };
 let mod, handler, _pricing, _security;
 const call = (ev) => handler(ev, ENVV);
 
@@ -78,16 +78,16 @@ const ok = (name) => { pass++; console.log("PASS", name); };
 
   // ---- Valid order: server prices the cart ----
   seedCode("RWD-AAAAAA", "ORD-SEED00");
-  let r = parse(await post({ action: "createOrder", orderId: "ORD-AAAAAA", phone: "9459755408", name: "Test", items: CART, delivery: 20, total: 1295, rewardCode: "RWD-AAAAAA", payment: "50%" }));
+  let r = parse(await post({ action: "createOrder", orderId: "ORD-AAAAAA", phone: "9459755408", name: "Test", items: CART, delivery: 50, total: 1325, rewardCode: "RWD-AAAAAA", payment: "50%" }));
   assert.strictEqual(r.ok, true, r.message);
   assert.strictEqual(r.discount, 50);
-  assert.strictEqual(r.total, 1295);
-  assert.strictEqual(stored("order:ORD-AAAAAA").total, 1295);
+  assert.strictEqual(r.total, 1325);
+  assert.strictEqual(stored("order:ORD-AAAAAA").total, 1325);
   assert.strictEqual(stored("code:RWD-AAAAAA").status, "used");
-  ok("valid cart: server computes 575 + 750 - 50 reward + 20 delivery = 1295, code burned once");
+  ok("valid cart: server computes 575 + 750 - 50 reward + 20 delivery = 1325, code burned once");
 
   // ---- Browser total is checked, not trusted ----
-  r = parse(await post({ action: "createOrder", orderId: "ORD-BBBBBB", phone: "9459755408", items: CART, delivery: 20, total: 10 }));
+  r = parse(await post({ action: "createOrder", orderId: "ORD-BBBBBB", phone: "9459755408", items: CART, delivery: 50, total: 10 }));
   assert.strictEqual(r.ok, false);
   assert.strictEqual(exists("order:ORD-BBBBBB"), false);
   ok("wrong total from the browser is rejected, no order saved");
@@ -135,7 +135,7 @@ const ok = (name) => { pass++; console.log("PASS", name); };
   assert.strictEqual(r.ok, false);
   r = parse(await post({ action: "createOrder", orderId: "ORD-IIIIII", phone: "9459755408", items: CART, delivery: -5, total: 1320 }));
   assert.strictEqual(r.ok, false);
-  ok("delivery above Rs 110 or negative is rejected");
+  ok("delivery outside the price list or negative is rejected");
 
   // ---- Cart empty or too large ----
   r = parse(await post({ action: "createOrder", orderId: "ORD-JJJJJJ", phone: "9459755408", items: [], delivery: 0, total: 0 }));
@@ -161,18 +161,28 @@ const ok = (name) => { pass++; console.log("PASS", name); };
   ok("a reward code works once; the second order with it is rejected");
 
   seedCode("RWD-CCCCCC", "ORD-SEED02", 500);
-  r = parse(await post({ action: "createOrder", orderId: "ORD-MMMMMM", phone: "9459755408", items: [{ id: "vanilla", size: "1 lb (500 g)", qty: 1 }], delivery: 0, total: 0, rewardCode: "RWD-CCCCCC" }));
+  r = parse(await post({ action: "createOrder", orderId: "ORD-MMMMMM", phone: "9459755408", items: [{ id: "vanilla", size: "1 lb (500 g)", qty: 1 }], delivery: 0, total: 345, rewardCode: "RWD-CCCCCC" }));
   assert.strictEqual(r.ok, true, r.message);
-  assert.strictEqual(r.discount, 375, "discount cannot exceed the cake total (Vanilla 1 lb = 375)");
-  assert.strictEqual(r.total, 0);
+  assert.strictEqual(r.discount, 30);
+  assert.strictEqual(r.total, 345);
   assert.strictEqual(stored("code:RWD-CCCCCC").status, "used");
-  ok("a reward larger than the cakes is capped at the cake total (375 off, payable 0)");
+  ok("a 1 lb cake gets Rs 30 off (payable 345)");
 
   seedCode("RWD-DDDDDD", "ORD-SEED03");
-  r = parse(await post({ action: "createOrder", orderId: "ORD-PPPPPP", phone: "9459755408", items: [{ id: "red-velvet", size: "1 lb (500 g)", qty: 1 }], delivery: 0, total: 525, rewardCode: "RWD-DDDDDD" }));
+  r = parse(await post({ action: "createOrder", orderId: "ORD-PPPPPP", phone: "9459755408", items: [{ id: "red-velvet", size: "1 lb (500 g)", qty: 1 }], delivery: 0, total: 545, rewardCode: "RWD-DDDDDD" }));
   assert.strictEqual(r.ok, true, r.message);
-  assert.strictEqual(r.discount, 50);
-  ok("Red Velvet 1 lb with a Rs 50 code = 525 payable");
+  assert.strictEqual(r.discount, 30);
+  ok("Red Velvet 1 lb with a code gets Rs 30 off");
+
+  const SLAB={1:30,2:50,3:50,4:75,5:75,6:100,7:100,10:100};
+  let k=0;
+  for (const [lb,off] of Object.entries(SLAB)) {
+    const c="RWD-SLAB"+"AB"[0]+"CDEFGHJK"[k], full=575*lb, size=_pricing.lbKey(+lb);
+    seedCode(c,"ORD-SEED9"+k);
+    const rr=parse(await post({ action:"createOrder", orderId:"ORD-SLAB"+"CDEFGHJK"[k]+"A", phone:"9459755408", items:[{id:"red-velvet",size,qty:1}], delivery:120, total:full-off+120, rewardCode:c }));
+    assert.strictEqual(rr.ok,true,lb+" lb: "+rr.message); assert.strictEqual(rr.discount,off); k++;
+  }
+  ok("reward slabs 1 to 10 lb are correct");
 
   // Tampered total with a code: code must NOT be burned
   seedCode("RWD-EEEEEE", "ORD-SEED04");
@@ -182,7 +192,7 @@ const ok = (name) => { pass++; console.log("PASS", name); };
   ok("a rejected order does not burn the reward code");
 
   // Retry of an order that already saved: same order id returns ok
-  r = parse(await post({ action: "createOrder", orderId: "ORD-AAAAAA", phone: "9459755408", items: CART, delivery: 20, total: 1295, rewardCode: "RWD-AAAAAA" }));
+  r = parse(await post({ action: "createOrder", orderId: "ORD-AAAAAA", phone: "9459755408", items: CART, delivery: 50, total: 1325, rewardCode: "RWD-AAAAAA" }));
   assert.strictEqual(r.ok, true);
   ok("retry of a saved order returns ok without a second burn");
 
@@ -430,5 +440,100 @@ const ok = (name) => { pass++; console.log("PASS", name); };
     ok("owner confirm links expire after 30 days for unpaid orders (page and button)");
   }
 
+  // ---- v17 hardening ----
+  {
+    const order = (extra = {}) => ({ action: "createOrder", orderId: "ORD-" + crypto.randomBytes(4).toString("hex").toUpperCase().replace(/[01OI]/g, "A").slice(0, 6), phone: "9459755408", name: "Test", items: [{ id: "vanilla", size: "1 lb (500 g)", qty: 1 }], delivery: 0, total: 375, ...extra });
+    const run = (env, body) => handler({ httpMethod: "POST", headers: { "content-type": "application/json", "cf-connecting-ip": "7.7.7.7" }, body: JSON.stringify(body) }, env).then(parse);
+
+    // Names cannot carry links into emails
+    assert.strictEqual(_security.cleanName("Claim prize at evil.com now"), "Claim prize at now");
+    assert.ok(!/https?:|www\.|@|<|>/.test(_security.cleanName("see www.bad.com or http://x.y <script>")), "no links, @ or tags survive");
+    assert.strictEqual(_security.cleanName("Aarav Sharma"), "Aarav Sharma");
+    ok("customer names are stripped of links, domains, @ and tags");
+
+    // Turnstile: required when TURNSTILE_SECRET is set, verified with Cloudflare, token missing or rejected = no order
+    const realFetch = globalThis.fetch;
+    let verifyCalls = 0, verdict = true;
+    globalThis.fetch = async (u, o) => { if (String(u).includes("turnstile")) { verifyCalls++; return new Response(JSON.stringify({ success: verdict }), { status: 200 }); } return new Response("{}", { status: 200 }); };
+    const tsEnv = { ...ENVV, TURNSTILE_SECRET: "0x4AAAAAAA-test" };
+    let r = await run(tsEnv, order());
+    assert.strictEqual(r.ok, false, "no token: refused"); assert.strictEqual(verifyCalls, 0, "no token: Cloudflare not even called");
+    verdict = false; r = await run(tsEnv, order({ turnstileToken: "bad" }));
+    assert.strictEqual(r.ok, false, "rejected token: refused"); assert.strictEqual(verifyCalls, 1);
+    verdict = true; const good = order({ turnstileToken: "good" }); r = await run(tsEnv, good);
+    assert.strictEqual(r.ok, true, r.message); assert.ok(exists("order:" + good.orderId), "order saved after a passed check");
+    globalThis.fetch = realFetch;
+    ok("Turnstile: orders need a valid token when TURNSTILE_SECRET is set");
+
+    // Global hourly cap across all visitors
+    const capEnv = { ...ENVV, RATE_LIMIT_GLOBAL: "2" };
+    const a = await handler({ httpMethod: "POST", headers: { "content-type": "application/json", "cf-connecting-ip": "1.1.1.1" }, body: JSON.stringify(order()) }, capEnv);
+    const b2 = await handler({ httpMethod: "POST", headers: { "content-type": "application/json", "cf-connecting-ip": "2.2.2.2" }, body: JSON.stringify(order()) }, capEnv);
+    const c = await handler({ httpMethod: "POST", headers: { "content-type": "application/json", "cf-connecting-ip": "3.3.3.3" }, body: JSON.stringify(order()) }, capEnv);
+    sqlite.prepare("DELETE FROM kv WHERE k LIKE 'rl:orders-all:%'").run();
+    assert.strictEqual(c.statusCode, 429, "third order in the hour from a different IP is held back by the global cap");
+    ok("global order cap blocks IP-rotating bots");
+
+    // Reward codes belong to the phone they were earned on
+    seedCode("RWD-PHONE2", "ORD-SEEDXX"); const row = JSON.parse(sqlite.prepare("SELECT v FROM kv WHERE k='code:RWD-PHONE2'").get().v); row.phone = "9459755408";
+    sqlite.prepare("UPDATE kv SET v=? WHERE k='code:RWD-PHONE2'").run(JSON.stringify(row));
+    r = await run(ENVV, order({ phone: "9811122233", rewardCode: "RWD-PHONE2", total: 345 }));
+    assert.strictEqual(r.ok, false); assert.ok(/different phone/.test(r.message), r.message);
+    assert.strictEqual(stored("code:RWD-PHONE2").status, "unused", "code not burned by the refused order");
+    r = await run(ENVV, order({ phone: "94597 55408", rewardCode: "RWD-PHONE2", total: 345 }));
+    assert.strictEqual(r.ok, true, r.message);
+    ok("reward code only works with the phone number it was issued to");
+
+    // Paid orders: confirm page closes after PAID_LINK_DAYS
+    const pid = "ORD-PAIDEX"; await (await _security.store()).setJSON("order:" + pid, { id: pid, status: "paid", name: "Old", phone: "9459755408", total: 375, paidAt: new Date(Date.now() - 15 * 86400000).toISOString(), createdAt: now0() });
+    function now0() { return new Date(Date.now() - 16 * 86400000).toISOString(); }
+    const gp = await handler({ httpMethod: "GET", headers: {}, queryStringParameters: { action: "confirm", id: pid, s: sign("confirm", pid) } }, ENVV);
+    assert.strictEqual(gp.statusCode, 410, "15-day-old paid link is closed");
+    assert.ok(!/9459755408|Old/.test(gp.body), "closed page shows no customer details");
+    const pid2 = "ORD-PAIDOK"; await (await _security.store()).setJSON("order:" + pid2, { id: pid2, status: "paid", name: "New", phone: "9459755408", total: 375, paidAt: new Date().toISOString(), createdAt: now0() });
+    assert.strictEqual((await handler({ httpMethod: "GET", headers: {}, queryStringParameters: { action: "confirm", id: pid2, s: sign("confirm", pid2) } }, ENVV)).statusCode, 200, "recent paid link still works");
+    ok("owner confirm page closes 14 days after payment (customer details no longer shown)");
+  }
+
+  // ---- Google Sheet: one row per order, updated on payment and feedback; never blocks an order ----
+  {
+    const sheetCalls = [];
+    const rfS = globalThis.fetch;
+    let sheetDown = false;
+    globalThis.fetch = async (url, opts) => {
+      if (String(url).includes("script.google.com")) { sheetCalls.push({ url: String(url), body: JSON.parse(opts.body), headers: opts.headers }); if (sheetDown) throw new Error("down"); }
+      return { ok: true, status: 200 };
+    };
+    const ENVS = { ...ENVV, SHEET_WEBHOOK_URL: "https://script.google.com/macros/s/TEST/exec", SHEET_WEBHOOK_TOKEN: "sheet-token" };
+    const hs = (ev) => handler(ev, ENVS);
+    const sid = "ORD-SHEETA";
+    try {
+      let rs = parse(await hs({ httpMethod: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "createOrder", orderId: sid, phone: "9459755408", name: "Sheet Test", items: [{ id: "vanilla", size: "1 lb (500 g)", qty: 1 }], delivery: 0, total: 375, address: "Arla Palampur", date: "2026-12-25", slot: "4 PM" }) }));
+      assert.strictEqual(rs.ok, true, rs.message);
+      await hs({ httpMethod: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ do: "confirm", id: sid, s: sign("confirm", sid) }).toString() });
+      rs = parse(await hs({ httpMethod: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "feedbackSubmit", orderId: sid, token: sign("feedback", sid), rating: 4, feedback: "Soft cake" }) }));
+      assert.strictEqual(rs.ok, true, rs.message);
+      assert.deepStrictEqual(sheetCalls.map((c) => c.body.event), ["created", "paid", "feedback"]);
+      assert.ok(sheetCalls.every((c) => c.body.token === "sheet-token" && c.body.order.orderId === sid), "token and order id on every row update");
+      assert.strictEqual(sheetCalls[0].body.order.phone, "9459755408");
+      assert.strictEqual(sheetCalls[0].body.order.total, 375);
+      assert.strictEqual(sheetCalls[0].body.order.status, "pending");
+      assert.strictEqual(sheetCalls[1].body.order.status, "paid");
+      assert.strictEqual(sheetCalls[2].body.order.rating, 4);
+      assert.match(sheetCalls[2].body.order.rewardCode, /^RWD-[A-Z2-9]{6}$/);
+      sheetDown = true;
+      const sid2 = "ORD-SHEETB";
+      const rs2 = parse(await hs({ httpMethod: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "createOrder", orderId: sid2, phone: "9459755408", name: "Sheet Down", items: [{ id: "vanilla", size: "1 lb (500 g)", qty: 1 }], delivery: 0, total: 375 }) }));
+      assert.strictEqual(rs2.ok, true, "order succeeds even when the sheet is down");
+      assert.strictEqual(exists("order:" + sid2), true);
+      globalThis.fetch = async (url) => { if (String(url).includes("script.google.com")) throw new Error("must not be called"); return { ok: true, status: 200 }; };
+      const rs3 = parse(await call({ httpMethod: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "createOrder", orderId: "ORD-SHEETC", phone: "9459755408", name: "No Sheet", items: [{ id: "vanilla", size: "1 lb (500 g)", qty: 1 }], delivery: 0, total: 375 }) }));
+      assert.strictEqual(rs3.ok, true, "no SHEET_WEBHOOK_URL means no sheet call");
+    } finally { globalThis.fetch = rfS; }
+    ok("Google Sheet: one row per order is written on create, paid and feedback; a down sheet never blocks an order; off when not configured");
+  }
+
   console.log(`\nAll ${pass} checks passed.`);
 })().catch((e) => { console.error("FAIL:", e.message); process.exit(1); });
+
+// New slabs: discount by weight, delivery price list
