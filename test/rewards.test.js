@@ -78,16 +78,16 @@ const ok = (name) => { pass++; console.log("PASS", name); };
 
   // ---- Valid order: server prices the cart ----
   seedCode("RWD-AAAAAA", "ORD-SEED00");
-  let r = parse(await post({ action: "createOrder", orderId: "ORD-AAAAAA", phone: "9459755408", name: "Test", items: CART, delivery: 20, total: 1295, rewardCode: "RWD-AAAAAA", payment: "50%" }));
+  let r = parse(await post({ action: "createOrder", orderId: "ORD-AAAAAA", phone: "9459755408", name: "Test", items: CART, delivery: 50, total: 1325, rewardCode: "RWD-AAAAAA", payment: "50%" }));
   assert.strictEqual(r.ok, true, r.message);
   assert.strictEqual(r.discount, 50);
-  assert.strictEqual(r.total, 1295);
-  assert.strictEqual(stored("order:ORD-AAAAAA").total, 1295);
+  assert.strictEqual(r.total, 1325);
+  assert.strictEqual(stored("order:ORD-AAAAAA").total, 1325);
   assert.strictEqual(stored("code:RWD-AAAAAA").status, "used");
-  ok("valid cart: server computes 575 + 750 - 50 reward + 20 delivery = 1295, code burned once");
+  ok("valid cart: server computes 575 + 750 - 50 reward + 20 delivery = 1325, code burned once");
 
   // ---- Browser total is checked, not trusted ----
-  r = parse(await post({ action: "createOrder", orderId: "ORD-BBBBBB", phone: "9459755408", items: CART, delivery: 20, total: 10 }));
+  r = parse(await post({ action: "createOrder", orderId: "ORD-BBBBBB", phone: "9459755408", items: CART, delivery: 50, total: 10 }));
   assert.strictEqual(r.ok, false);
   assert.strictEqual(exists("order:ORD-BBBBBB"), false);
   ok("wrong total from the browser is rejected, no order saved");
@@ -135,7 +135,7 @@ const ok = (name) => { pass++; console.log("PASS", name); };
   assert.strictEqual(r.ok, false);
   r = parse(await post({ action: "createOrder", orderId: "ORD-IIIIII", phone: "9459755408", items: CART, delivery: -5, total: 1320 }));
   assert.strictEqual(r.ok, false);
-  ok("delivery above Rs 110 or negative is rejected");
+  ok("delivery outside the price list or negative is rejected");
 
   // ---- Cart empty or too large ----
   r = parse(await post({ action: "createOrder", orderId: "ORD-JJJJJJ", phone: "9459755408", items: [], delivery: 0, total: 0 }));
@@ -161,18 +161,28 @@ const ok = (name) => { pass++; console.log("PASS", name); };
   ok("a reward code works once; the second order with it is rejected");
 
   seedCode("RWD-CCCCCC", "ORD-SEED02", 500);
-  r = parse(await post({ action: "createOrder", orderId: "ORD-MMMMMM", phone: "9459755408", items: [{ id: "vanilla", size: "1 lb (500 g)", qty: 1 }], delivery: 0, total: 0, rewardCode: "RWD-CCCCCC" }));
+  r = parse(await post({ action: "createOrder", orderId: "ORD-MMMMMM", phone: "9459755408", items: [{ id: "vanilla", size: "1 lb (500 g)", qty: 1 }], delivery: 0, total: 345, rewardCode: "RWD-CCCCCC" }));
   assert.strictEqual(r.ok, true, r.message);
-  assert.strictEqual(r.discount, 375, "discount cannot exceed the cake total (Vanilla 1 lb = 375)");
-  assert.strictEqual(r.total, 0);
+  assert.strictEqual(r.discount, 30);
+  assert.strictEqual(r.total, 345);
   assert.strictEqual(stored("code:RWD-CCCCCC").status, "used");
-  ok("a reward larger than the cakes is capped at the cake total (375 off, payable 0)");
+  ok("a 1 lb cake gets Rs 30 off (payable 345)");
 
   seedCode("RWD-DDDDDD", "ORD-SEED03");
-  r = parse(await post({ action: "createOrder", orderId: "ORD-PPPPPP", phone: "9459755408", items: [{ id: "red-velvet", size: "1 lb (500 g)", qty: 1 }], delivery: 0, total: 525, rewardCode: "RWD-DDDDDD" }));
+  r = parse(await post({ action: "createOrder", orderId: "ORD-PPPPPP", phone: "9459755408", items: [{ id: "red-velvet", size: "1 lb (500 g)", qty: 1 }], delivery: 0, total: 545, rewardCode: "RWD-DDDDDD" }));
   assert.strictEqual(r.ok, true, r.message);
-  assert.strictEqual(r.discount, 50);
-  ok("Red Velvet 1 lb with a Rs 50 code = 525 payable");
+  assert.strictEqual(r.discount, 30);
+  ok("Red Velvet 1 lb with a code gets Rs 30 off");
+
+  const SLAB={1:30,2:50,3:50,4:75,5:75,6:100,7:100,10:100};
+  let k=0;
+  for (const [lb,off] of Object.entries(SLAB)) {
+    const c="RWD-SLAB"+"AB"[0]+"CDEFGHJK"[k], full=575*lb, size=_pricing.lbKey(+lb);
+    seedCode(c,"ORD-SEED9"+k);
+    const rr=parse(await post({ action:"createOrder", orderId:"ORD-SLAB"+"CDEFGHJK"[k]+"A", phone:"9459755408", items:[{id:"red-velvet",size,qty:1}], delivery:120, total:full-off+120, rewardCode:c }));
+    assert.strictEqual(rr.ok,true,lb+" lb: "+rr.message); assert.strictEqual(rr.discount,off); k++;
+  }
+  ok("reward slabs 1 to 10 lb are correct");
 
   // Tampered total with a code: code must NOT be burned
   seedCode("RWD-EEEEEE", "ORD-SEED04");
@@ -182,7 +192,7 @@ const ok = (name) => { pass++; console.log("PASS", name); };
   ok("a rejected order does not burn the reward code");
 
   // Retry of an order that already saved: same order id returns ok
-  r = parse(await post({ action: "createOrder", orderId: "ORD-AAAAAA", phone: "9459755408", items: CART, delivery: 20, total: 1295, rewardCode: "RWD-AAAAAA" }));
+  r = parse(await post({ action: "createOrder", orderId: "ORD-AAAAAA", phone: "9459755408", items: CART, delivery: 50, total: 1325, rewardCode: "RWD-AAAAAA" }));
   assert.strictEqual(r.ok, true);
   ok("retry of a saved order returns ok without a second burn");
 
@@ -467,10 +477,10 @@ const ok = (name) => { pass++; console.log("PASS", name); };
     // Reward codes belong to the phone they were earned on
     seedCode("RWD-PHONE2", "ORD-SEEDXX"); const row = JSON.parse(sqlite.prepare("SELECT v FROM kv WHERE k='code:RWD-PHONE2'").get().v); row.phone = "9459755408";
     sqlite.prepare("UPDATE kv SET v=? WHERE k='code:RWD-PHONE2'").run(JSON.stringify(row));
-    r = await run(ENVV, order({ phone: "9811122233", rewardCode: "RWD-PHONE2", total: 325 }));
+    r = await run(ENVV, order({ phone: "9811122233", rewardCode: "RWD-PHONE2", total: 345 }));
     assert.strictEqual(r.ok, false); assert.ok(/different phone/.test(r.message), r.message);
     assert.strictEqual(stored("code:RWD-PHONE2").status, "unused", "code not burned by the refused order");
-    r = await run(ENVV, order({ phone: "94597 55408", rewardCode: "RWD-PHONE2", total: 325 }));
+    r = await run(ENVV, order({ phone: "94597 55408", rewardCode: "RWD-PHONE2", total: 345 }));
     assert.strictEqual(r.ok, true, r.message);
     ok("reward code only works with the phone number it was issued to");
 
@@ -683,3 +693,5 @@ const ok = (name) => { pass++; console.log("PASS", name); };
 
   console.log(`\nAll ${pass} checks passed.`);
 })().catch((e) => { console.error("FAIL:", e.message); process.exit(1); });
+
+// New slabs: discount by weight, delivery price list
