@@ -14,7 +14,6 @@
 //     REWARDS_SECRET   required (Secret). Long random text (40+ characters). Keep it secret.
 //     NTFY_TOPIC       optional. ntfy topic for phone alerts. Use a long random name.
 //     NTFY_TOKEN       optional. ntfy access token, so only you can read the topic.
-//     REWARD_AMOUNT    optional. Rupees off per reward code (default 50).
 //     SITE_URL         optional. Default https://www.whiskandwondercakes.in
 //     OWNER_EMAIL, BREVO_API_KEY, BREVO_SENDER_EMAIL   optional. Email alerts.
 //     TURNSTILE_SECRET   recommended (Secret). Cloudflare Turnstile secret key. When set, every new order must pass the check.
@@ -27,7 +26,6 @@
 const CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no O/0/I/1
 // Settings are read from the request's environment (see configure below)
 let ENV = {};
-let AMOUNT = 50;
 let SITE = "https://www.whiskandwondercakes.in";
 let SECRET = "";
 let RL_ORDERS = 20;   // orders per IP per hour
@@ -37,8 +35,6 @@ let RL_GLOBAL = 60;   // orders per hour across ALL visitors (stops botnets that
 const RL_MAIL = 3;    // customer emails per email address per hour
 function configure(env) {
   ENV = env || {};
-  const configuredAmount = Number(ENV.REWARD_AMOUNT || 50);
-  AMOUNT = Number.isSafeInteger(configuredAmount) && configuredAmount > 0 && configuredAmount <= MAX_TOTAL ? configuredAmount : 50;
   SITE = (ENV.SITE_URL || "https://www.whiskandwondercakes.in").replace(/\/$/, "");
   SECRET = ENV.REWARDS_SECRET || "";
   const limit = (value, fallback) => Number.isSafeInteger(Number(value)) && Number(value) >= 1 && Number(value) <= 10000 ? Number(value) : fallback;
@@ -180,7 +176,13 @@ const QUOTE_NAMES = {
 const MAX_LB = 10;          // heaviest cake on the picker (5 kg)
 const MAX_QTY = 20;         // per cart line, as on the site
 const MAX_LINES = 30;
-const MAX_DELIVERY = 110;   // rupees; the site's delivery table tops out at 10 km = Rs 110
+// Arla/pickup free, then 2 km 50, 5 km 75, 8 km 100, 10 km 120. Beyond 10 km: 0 here, confirmed by phone.
+const DELIVERY_CHARGES = [0, 50, 75, 100, 120];
+// Reward by the heaviest cake in the order (lb). Keep in sync with site/js/site-2.js.
+const rewardFor = (lines) => {
+  const lb = Math.max(0, ...lines.map((l) => (l.amount ? lbOf(l.size) : 0)));
+  return lb >= 6 ? 100 : lb >= 4 ? 75 : lb >= 2 ? 50 : lb === 1 ? 30 : 0;
+};
 
 const lbKey = (n) => n + " lb (" + (n === 1 ? "500 g" : (n / 2) + " kg") + ")";
 const lbOf = (key) => { const m = /^(\d+) lb \(/.exec(String(key || "")); return m ? parseInt(m[1], 10) : 0; };
@@ -598,7 +600,7 @@ const handle = async (event) => {
       let priced;
       try { priced = priceCart(b.items); } catch (e) { return json(200, { ok: false, message: e.message }); }
       const delivery = Number(b.delivery);
-      if (!Number.isInteger(delivery) || delivery < 0 || delivery > MAX_DELIVERY) {
+      if (!DELIVERY_CHARGES.includes(delivery)) {
         return json(200, { ok: false, message: "Delivery charge is not valid. Please refresh the page and try again." });
       }
       const cakeTotal = priced.cakeTotal;
@@ -629,7 +631,8 @@ const handle = async (event) => {
         if (ENV.REWARD_BIND_PHONE !== "off" && codeFound.data.phone && normPhone(codeFound.data.phone) !== phone) {
           return json(200, { ok: false, message: "This reward code belongs to a different phone number. Please use the phone number from your earlier order, or message us on WhatsApp." });
         }
-        discount = Math.min(money(codeFound.data.amount) || AMOUNT, cakeTotal);
+        discount = Math.min(rewardFor(priced.lines), cakeTotal);
+        if (!discount) return json(200, { ok: false, message: "Reward codes work on cakes only. Please add a cake or remove the code." });
       }
 
       const payable = Math.max(0, cakeTotal - discount) + delivery;
@@ -736,7 +739,7 @@ const handle = async (event) => {
       let code = "", reserved = false;
       for (let attempt = 0; attempt < 5 && !reserved; attempt++) {
         code = makeCode();
-        const reservation = await db.setJSON("code:" + code, { status: "unused", orderId: id, phone: found.data.phone, amount: AMOUNT, createdAt: now() }, { onlyIfNew: true });
+        const reservation = await db.setJSON("code:" + code, { status: "unused", orderId: id, phone: found.data.phone, createdAt: now() }, { onlyIfNew: true });
         reserved = !!(reservation && reservation.modified);
       }
       if (!reserved) return json(503, { ok: false, message: "We could not issue your reward right now. Please try again." });
@@ -771,7 +774,7 @@ const handle = async (event) => {
       const rec = await db.get("code:" + code);
       if (!rec) return json(200, { valid: false, message: "This code is not valid." });
       if (rec.status !== "unused") return json(200, { valid: false, message: "This code has already been used." });
-      return json(200, { valid: true, amount: rec.amount || AMOUNT });
+      return json(200, { valid: true });
     }
 
     /* Removed: this action could mark any reward code as used without proof of ownership.
