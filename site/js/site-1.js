@@ -315,7 +315,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (j && j.ok && j.done) {
           celebLocked.innerHTML = '';
           var p = document.createElement('p'); p.style.margin = '0';
-          p.textContent = 'Thank you, your feedback is already saved. Your reward code is ' + j.code + ' (₹50 OFF on any future order).';
+          p.textContent = 'Thank you, your feedback is already saved. Your reward code is ' + j.code + ' (₹30 to ₹100 OFF (by cake weight) on any future order).';
           celebLocked.appendChild(p);
           var gr = document.createElement('a'); gr.className = 'btn btn-gold'; gr.style.marginTop = '1rem';
           gr.href = 'https://g.page/r/CZ0mtWwT_jKaEBM/review'; gr.target = '_blank'; gr.rel = 'noopener'; gr.textContent = 'Review us on Google';
