@@ -707,7 +707,7 @@
     return {
       name: $('coName').value.trim(), phone: $('coPhone').value.trim(), email: $('coEmail').value.trim(), mode: $('coMode').value,
       addr: $('coAddr').value.trim(), date: $('coDate').value, slot: $('coSlot').value,
-      msg: $('coMsg').value.trim(), notes: $('coNotes').value.trim(), code: $('coCode').value.trim().toUpperCase(),
+      msg: $('coMsg').value.trim(), notes: [$('coOcc').value && 'Occasion: ' + $('coOcc').value + '.', $('coNotes').value.trim()].filter(Boolean).join(' '), code: $('coCode').value.trim().toUpperCase(),
       pay: (document.querySelector('input[name="pay"]:checked') || {}).value || 'cod'
     };
   }

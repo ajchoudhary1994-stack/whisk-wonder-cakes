@@ -242,7 +242,7 @@
   ]
 }
 </script>
-<link rel="stylesheet" href="css/bundle.css?v=39">
+<link rel="stylesheet" href="css/bundle.css?v=40">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -675,6 +675,7 @@
           <label class="pf-field"><span>Occasion *</span><select name="occasion" id="pfOccasion" required><option value="">Select occasion</option><option value="Birthday">Birthday</option><option value="Anniversary">Anniversary</option><option value="Wedding">Wedding</option><option value="Baby shower">Baby shower</option><option value="Kids party">Kids party</option><option value="Other">Other</option></select></label>
           <label class="pf-field"><span>When *</span><select name="when" id="pfWhen" required><option value="">Select date range</option><option value="Within 2 days">Within 2 days</option><option value="This week">This week</option><option value="Next 2 weeks">Next 2 weeks</option><option value="Next month">Next month</option><option value="Not sure yet">Not sure yet</option></select></label>
           <label class="pf-field"><span>Guests</span><select name="guests"><option value="">Select</option><option value="Up to 10">Up to 10</option><option value="11 to 25">11 to 25</option><option value="26 to 50">26 to 50</option><option value="More than 50">More than 50</option></select></label>
+          <p id="pfServe" role="status"></p>
           <label class="pf-field"><span>Cake</span><select name="cake"><option value="">Select cake</option><option value="Vanilla">Vanilla</option><option value="Black Forest">Black Forest</option><option value="Red Velvet">Red Velvet</option><option value="Butterscotch">Butterscotch</option><option value="Pineapple">Pineapple</option><option value="Strawberry">Strawberry</option><option value="Chocolate Ganache">Chocolate Ganache</option><option value="Custom design">Custom design</option></select></label>
           <label class="pf-field"><span>Decoration</span><select name="decor"><option value="">Select</option><option value="Cake only">Cake only</option><option value="Balloons and candles">Balloons and candles</option><option value="Full theme decor">Full theme decor</option><option value="Party supplies only">Party supplies only</option></select></label>
           <label class="pf-field"><span>Delivery or pickup</span><select name="delivery"><option value="">Select</option><option value="Home delivery">Home delivery</option><option value="Pickup from shop">Pickup from shop</option></select></label>
@@ -700,6 +701,14 @@
           <p>Share a reference photo or theme and we’ll recreate it in fondant, buttercream or a semi naked finish.</p>
           <div class="gc-actions">
             <a class="btn btn-gold js-contact" data-contact="wa" data-msg="Hi Whisk &amp; Wonder, I want a custom design cake" href="https://wa.me/919459755408">Custom Design Chat</a>
+            <button type="button" class="btn btn-gold" id="dzPick">Choose design photo</button>
+          </div>
+          <input type="file" id="dzFile" accept="image/*" hidden>
+          <div id="dzBox" hidden>
+            <img id="dzImg" alt="Your chosen design" width="240">
+            <p id="dzNote" role="status"></p>
+            <button type="button" class="btn btn-gold" id="dzSend">Send photo</button>
+            <button type="button" class="btn btn-gold" id="dzDrop">Remove photo</button>
           </div>
         </div>
     </div>
@@ -1368,7 +1377,8 @@
         <div><label for="coDate">Date</label><input id="coDate" type="date" required></div>
         <div><label for="coSlot">Time slot</label><select id="coSlot"><option>9 AM to 12 PM</option><option>12 PM to 4 PM</option><option>4 PM to 8 PM</option></select></div>
       </div>
-      <div><label for="coMsg">Message on cake (optional)</label><input id="coMsg" type="text" maxlength="60" placeholder="e.g. Happy Birthday Aarav"></div>
+      <div><label for="coOcc">Occasion (optional)</label><select id="coOcc"><option value="">Select occasion</option><option>Birthday</option><option>Anniversary</option><option>Wedding</option><option>Baby shower</option><option>Kids party</option><option>Other</option></select>
+      <label for="coMsg">Message on cake (optional)</label><input id="coMsg" type="text" maxlength="60" placeholder="e.g. Happy Birthday Aarav"></div>
       <div><label for="coNotes">Notes (optional)</label><textarea id="coNotes" placeholder="Design idea, theme, allergies…"></textarea></div>
       <div><label for="coCode">Reward code (optional)</label><input id="coCode" type="text" placeholder="RWD-XXXXXX" autocomplete="off"><p id="coCodeMsg" class="st-1 sum-note"></p></div>
       <div class="co-title">Payment</div>
@@ -1423,11 +1433,12 @@
   </div>
 </div>
 
-<script src="js/bundle.js?v=39" defer></script>
+<script src="js/bundle.js?v=40" defer></script>
 <div class="ping-toast" id="pingToast" role="status" aria-live="polite" data-show-samples="false" hidden>
   <span class="ping-ico" aria-hidden="true"></span>
   <p class="ping-text" id="pingText"></p>
   <button type="button" class="ping-close" id="pingClose" aria-label="Close sale notifications">&times;</button>
 </div>
+<script src="js/design.js?v=40" defer></script>
 </body>
 </html>
