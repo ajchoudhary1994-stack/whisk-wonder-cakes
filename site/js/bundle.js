@@ -248,7 +248,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (j && j.ok && j.done) {
           celebLocked.innerHTML = '';
           var p = document.createElement('p'); p.style.margin = '0';
-          p.textContent = 'Thank you, your feedback is already saved. Your reward code is ' + j.code + ' (₹50 OFF on any future order).';
+          p.textContent = 'Thank you, your feedback is already saved. Your reward code is ' + j.code + ' (₹30 to ₹100 OFF (by cake weight) on any future order).';
           celebLocked.appendChild(p);
           var gr = document.createElement('a'); gr.className = 'btn btn-gold'; gr.style.marginTop = '1rem';
           gr.href = 'https://g.page/r/CZ0mtWwT_jKaEBM/review'; gr.target = '_blank'; gr.rel = 'noopener'; gr.textContent = 'Review us on Google';
@@ -1055,7 +1055,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     var t = total(), q = hasQuote();
     $('cartSubtotal').textContent = rupee(t);
-    $('cartFine').textContent = q ? EXTRAS_NOTE : 'Delivery: ₹20 for the first 1 km, then ₹10 more for every extra km (5 km = ₹60, 10 km = ₹110). Beyond 10 km, we confirm the charge with you on WhatsApp. Pickup is free.';
+    $('cartFine').textContent = q ? EXTRAS_NOTE : 'Delivery: Free in Arla and on pickup. Within 2 km ₹50, 5 km ₹75, 8 km ₹100, 10 km ₹120. Beyond 10 km we confirm the charge on WhatsApp or call.';
   }
 
   var drawer, overlay;
@@ -1152,23 +1152,30 @@ document.addEventListener('DOMContentLoaded', function () {
   function coErr(msg) { var e = $('coErr'); e.textContent = msg || ''; e.classList.toggle('show', !!msg); if (msg) { e.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }
   /* ---------- delivery: simple rule, charge confirmed on WhatsApp ---------- */
   /* Charge is not calculated on the site. The owner checks the address and confirms the exact
-     charge on WhatsApp (₹20 for the first 1 km, then ₹10 per extra km, beyond 10 km by agreement). */
-  function deliveryPending() { return $('coMode').value === 'delivery'; }
-  function deliveryAmt() { return 0; }
+     charge on WhatsApp (slabs by area, beyond 10 km by agreement). */
+  function areaVal() { return $('coMode').value === 'delivery' ? $('coArea').value : ''; }
+  function deliveryPending() { return areaVal() === 'far'; }
+  function deliveryAmt() { return Number(areaVal()) || 0; }
+  function rewardFor() {
+    var lb = 0;
+    cart.forEach(function (l) { if (!isQuote(l)) lb = Math.max(lb, parseInt(l.size, 10) || 0); });
+    return lb >= 6 ? 100 : lb >= 4 ? 75 : lb >= 2 ? 50 : lb === 1 ? 30 : 0;
+  }
 
   /* Reward codes are checked on the server (functions/api/rewards.js) */
   var appliedReward = null;  /* {code, amount} once the server confirms the code */
-  function discountAmt() { return appliedReward ? Math.min(appliedReward.amount, total()) : 0; }
+  function discountAmt() { return appliedReward ? Math.min(rewardFor(), total()) : 0; }
   function checkRewardCode() {
     var code = $('coCode').value.trim().toUpperCase(), msg = $('coCodeMsg');
     appliedReward = null;
     if (!code) { msg.textContent = ''; fillSummary(); return; }
+    if (code.indexOf('ORD-') === 0) { msg.style.color = '#b23b3b'; msg.textContent = 'This is your order ID. Enter the reward code you got after giving feedback.'; fillSummary(); return; }
     msg.style.color = ''; msg.textContent = 'Checking code…';
     rewardApi('check', { code: code }).then(function (j) {
       if (j && j.valid) {
-        appliedReward = { code: code, amount: j.amount };
+        appliedReward = { code: code };
         msg.style.color = '#2f6b3a';
-        msg.textContent = '✓ ₹' + j.amount + ' OFF will be applied to your cakes.';
+        msg.textContent = (rewardFor() ? '✓ ₹' + rewardFor() + ' OFF will be applied to your cakes.' : 'Reward codes work on cakes only.');
       } else {
         msg.style.color = '#b23b3b';
         msg.textContent = (j && j.message) || 'This code is not valid.';
@@ -1181,7 +1188,7 @@ document.addEventListener('DOMContentLoaded', function () {
   function fillSummary() {
     var t = total(), disc = discountAmt(), dlv = deliveryAmt(), x = hasQuote();
     $('coSummary').innerHTML = cart.map(function (l) { return '<div><span>' + esc(lineLabel(l)) + ' × ' + l.qty + '</span><span>' + (isQuote(l) ? 'On WhatsApp' : rupee(priceOf(l) * l.qty)) + '</span></div>'; }).join('') +
-      (disc ? '<div><span>Reward ' + esc(appliedReward.code) + '</span><span>− ' + rupee(disc) + '</span></div>' : '') + (dlv ? '<div><span>Delivery</span><span>+ ' + rupee(dlv) + '</span></div>' : (deliveryPending() ? '<div><span>Delivery</span><span>To confirm on WhatsApp</span></div>' : '')) + '<div class="sum-total"><span>Pay now</span><span>' + rupee(t - disc + dlv) + '</span></div>' + (x ? '<p class="sum-note">' + esc(EXTRAS_NOTE) + '</p>' : '');
+      (disc ? '<div><span>Reward ' + esc(appliedReward.code) + '</span><span>− ' + rupee(disc) + '</span></div>' : '') + (dlv ? '<div><span>Delivery</span><span>+ ' + rupee(dlv) + '</span></div>' : '<div><span>Delivery</span><span>' + (deliveryPending() ? 'To confirm on WhatsApp / call' : $('coMode').value === 'pickup' || areaVal() === '0' ? 'Free' : 'Select your area') + '</span></div>') + '<div class="sum-total"><span>Pay now</span><span>' + rupee(t - disc + dlv) + '</span></div>' + (x ? '<p class="sum-note">' + esc(EXTRAS_NOTE) + '</p>' : '');
     var upiOk = !!UPI_ID && (t - disc + dlv) > 0;
     $('payUpiOpt').hidden = !upiOk;
     var cur = document.querySelector('input[name="pay"]:checked');
@@ -1197,7 +1204,7 @@ document.addEventListener('DOMContentLoaded', function () {
     return {
       name: $('coName').value.trim(), phone: $('coPhone').value.trim(), email: $('coEmail').value.trim(), mode: $('coMode').value,
       addr: $('coAddr').value.trim(), date: $('coDate').value, slot: $('coSlot').value,
-      msg: $('coMsg').value.trim(), notes: $('coNotes').value.trim(), code: $('coCode').value.trim().toUpperCase(),
+      msg: $('coMsg').value.trim(), notes: [$('coOcc').value && 'Occasion: ' + $('coOcc').value + '.', $('coNotes').value.trim()].filter(Boolean).join(' '), code: $('coCode').value.trim().toUpperCase(),
       pay: (document.querySelector('input[name="pay"]:checked') || {}).value || 'cod'
     };
   }
@@ -1261,11 +1268,12 @@ document.addEventListener('DOMContentLoaded', function () {
     if (f.name.length < 2) { coErr('Please enter your name.'); return; }
     if (!/^[0-9+\s-]{10,15}$/.test(f.phone)) { coErr('Please enter a valid phone number.'); return; }
     if (f.mode === 'delivery' && f.addr.length < 8) { coErr('Please enter your full delivery address.'); return; }
+    if (f.mode === 'delivery' && !areaVal()) { coErr('Please select your delivery area.'); return; }
     if (!f.date) { coErr('Please choose a delivery / pickup date.'); return; }
     if (tsKey() && !tsToken()) { coErr('The security check is still loading. Please wait a moment and tap Place Order again, or message us on WhatsApp.'); return; }
     var cakes = cart.filter(function (l) { return !isQuote(l); }), extras = cart.filter(isQuote);
     var o = {
-      id: newOrderId(), f: f, total: total(), discount: 0, delivery: 0, deliveryPending: deliveryPending(), deliveryKm: 0, extras: extras.length > 0,
+      id: newOrderId(), f: f, total: total(), discount: 0, delivery: deliveryAmt(), deliveryPending: deliveryPending(), deliveryKm: 0, extras: extras.length > 0,
       cakesText: cakes.map(function (l) { return lineLabel(l) + ' x' + l.qty; }).join(', '),
       extrasText: extras.map(function (l) { return lineLabel(l) + ' x' + l.qty; }).join(', '),
       lines: cart.map(function (l) { return { label: lineLabel(l), qty: l.qty, amount: priceOf(l) * l.qty }; })
@@ -1277,7 +1285,7 @@ document.addEventListener('DOMContentLoaded', function () {
     rewardApi('check', { code: f.code.toUpperCase() }).then(function (j) {
       btn.disabled = false;
       if (!j || !j.valid) { coErr((j && j.message) || 'This reward code could not be used. Please check it or remove it.'); return; }
-      o.discount = Math.min(j.amount, o.total);
+      o.discount = Math.min(rewardFor(), o.total);
       o.total = o.total - o.discount;
       o.f.code = f.code.toUpperCase();
       placeOrder(o, f);
@@ -1317,7 +1325,7 @@ document.addEventListener('DOMContentLoaded', function () {
       total: o.total, delivery: o.delivery,
       rewardCode: o.f.code ? o.f.code.toUpperCase() : '',
       cakes: o.cakesText, extras: o.extrasText, date: f.date, payment: payLine,
-      address: f.mode === 'pickup' ? 'PICKUP' : f.addr, slot: f.slot, message: f.msg, notes: f.notes
+      address: f.mode === 'pickup' ? 'PICKUP' : '[' + $('coArea').options[$('coArea').selectedIndex].text + '] ' + f.addr, slot: f.slot, message: f.msg, notes: f.notes
     }).then(function (j) {
       tsReset();
       if (!j || !j.ok) {
@@ -1352,7 +1360,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var inside = d <= RADIUS_KM;
     var title = inside ? 'Yes, we deliver to you!' : 'Outside our 10 km radius, but you can still order';
     var body = inside
-      ? 'You are about ' + dTxt + ' km from our kitchen in Arla (straight-line), inside our ' + RADIUS_KM + ' km home-delivery radius. Delivery charge: ₹20 for the first 1 km, then ₹10 for each extra km. We confirm the final charge on WhatsApp.'
+      ? 'You are about ' + dTxt + ' km from our kitchen in Arla (straight-line), inside our ' + RADIUS_KM + ' km home-delivery radius. ' + (d <= 2 ? 'Delivery charge: ₹50.' : d <= 5 ? 'Delivery charge: ₹75.' : d <= 8 ? 'Delivery charge: ₹100.' : 'Delivery charge: ₹120.') + ' Free within Arla.'
       : 'You are about ' + dTxt + ' km from our kitchen (straight-line). Your order can still be placed. We will confirm the delivery charge with you on WhatsApp.';
     var msg = 'Hi Whisk & Wonder, delivery check: ' + label + ' is about ' + dTxt + ' km from your kitchen. Please confirm delivery.';
     var mapLink = 'https://www.google.com/maps/search/?api=1&query=' + lat + ',' + lon;
@@ -1368,7 +1376,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var r = $('hdResult'); r.className = 'hd-result show ok';
     var msg = 'Hi Whisk & Wonder, delivery check: ' + label + ' (Arla area). Please confirm delivery.';
     r.innerHTML = '<h4>Yes, we deliver to you!</h4>' +
-      '<p>' + esc('Arla is our home area, inside our ' + RADIUS_KM + ' km home-delivery radius. Delivery charge: ₹20 for the first 1 km, then ₹10 for each extra km. We confirm the exact charge with you on WhatsApp.') + '</p>' +
+      '<p>' + esc('Arla is our home area, inside our ' + RADIUS_KM + ' km home-delivery radius. Delivery in Arla is free.') + '</p>' +
       '<p class="hd-place">Checked for: ' + esc(label) + '.</p>' +
       '<div class="hd-acts"><a class="btn btn-gold" href="#shop">Order Now</a>' +
       '<a class="btn btn-dark js-contact" data-contact="wa" data-msg="' + esc(msg) + '" href="https://wa.me/' + OWNER_WA + '">Confirm on WhatsApp</a></div>';
@@ -1494,7 +1502,9 @@ document.addEventListener('DOMContentLoaded', function () {
     $('goCheckout').addEventListener('click', function () { fillSummary(); coErr(''); view('viewCheckout'); });
     $('coBack').addEventListener('click', function () { view('viewCart'); });
     $('coForm').addEventListener('submit', onPlace);
+    $('coArea').addEventListener('change', fillSummary);
     $('coMode').addEventListener('change', function () {
+      $('coAreaWrap').hidden = this.value !== 'delivery';
       var pick = this.value === 'pickup';
       $('coAddrWrap').style.display = pick ? 'none' : '';
       $('coDelWrap').style.display = pick ? 'none' : '';

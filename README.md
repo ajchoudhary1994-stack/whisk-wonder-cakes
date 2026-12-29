@@ -18,7 +18,6 @@ Setup steps are in **CLOUDFLARE-DEPLOY.md**.
 | `REWARDS_SECRET` | yes | Secret. Long random text, 40+ characters. |
 | `NTFY_TOPIC` | no | ntfy topic for phone alerts. Use a long random name. |
 | `NTFY_TOKEN` | no | ntfy access token, so only you can read the topic. |
-| `REWARD_AMOUNT` | no | Rupees off per reward code. Default 50. |
 | `SITE_URL` | no | Default `https://www.whiskandwondercakes.in` |
 | `OWNER_EMAIL`, `BREVO_API_KEY`, `BREVO_SENDER_EMAIL` | no | Email alerts for the owner and customers. |
 
