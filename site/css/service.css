@@ -35,4 +35,13 @@ details p{margin:.5rem 0 .2rem}
 .cta h2{color:#FFFDF8;margin-top:0}
 .cta .btn.ghost{color:#FFFDF8;border-color:#FFFDF8}
 .foot{text-align:center;font-size:.9rem;padding:1.6rem 1rem 2.4rem;border-top:1px solid rgba(75,46,43,.2)}
+.highlights{display:flex;flex-wrap:wrap;gap:.5rem;list-style:none;padding:0;margin:1rem 0 0}
+.highlights li{margin:0;background:rgba(212,175,55,.18);border:1px solid rgba(212,175,55,.55);color:#4B2E2B;border-radius:999px;padding:.3rem .8rem;font-size:.88rem;font-weight:600}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin:1rem 0 0}
+.gallery figure{margin:0;background:#fff;border:1px solid rgba(75,46,43,.14);border-radius:14px;overflow:hidden}
+.gallery img{display:block;width:100%;height:240px;object-fit:cover}
+.gallery figcaption{padding:.75rem .9rem;font-size:.92rem;line-height:1.45}
+.gallery figcaption strong{display:block;font-size:.98rem;margin-bottom:.2rem}
+.areas{display:flex;flex-wrap:wrap;gap:.45rem;list-style:none;padding:0;margin:.8rem 0 1rem}
+.areas li{margin:0;background:rgba(75,46,43,.07);border-radius:999px;padding:.28rem .75rem;font-size:.88rem;font-weight:600}
 @media (min-width:820px){.intro{grid-template-columns:1.1fr .9fr}}
