@@ -12,6 +12,7 @@
 //   Bindings:   D1 database, variable name  DB
 //   Variables and secrets:
 //     REWARDS_SECRET   required (Secret). Long random text (40+ characters). Keep it secret.
+//     TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID   optional (Secrets). Order alerts from your own Telegram bot.
 //     NTFY_TOPIC       optional. ntfy topic for phone alerts. Use a long random name.
 //     NTFY_TOKEN       optional. ntfy access token, so only you can read the topic.
 //     SITE_URL         optional. Default https://www.whiskandwondercakes.in
@@ -364,6 +365,29 @@ ${balance > 0 ? `<p>The remaining <b>Rs ${balance}</b> is paid on delivery or pi
 
 // The ntfy alert has no customer name or phone. Those are only in the owner email.
 async function notifyOwner(order, link) {
+  await Promise.all([notifyTelegram(order, link), notifyNtfy(order, link)]);
+}
+
+// Telegram: same details as ntfy (no customer name or phone). The confirm link is a button, and previews are off
+// so Telegram does not open it by itself. Anyone in that chat can use the button, so use a private chat.
+async function notifyTelegram(order, link) {
+  if (!ENV.TELEGRAM_BOT_TOKEN || !ENV.TELEGRAM_CHAT_ID) return;
+  try {
+    const res = await fetchWithRetry(`https://api.telegram.org/bot${ENV.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        chat_id: ENV.TELEGRAM_CHAT_ID,
+        text: `New order ${order.id} | Rs ${order.total} | ${order.date || "-"}\n${order.cakes || ""}`.slice(0, 3900),
+        link_preview_options: { is_disabled: true },
+        reply_markup: { inline_keyboard: [[{ text: "Review and confirm payment", url: link }]] },
+      }),
+    });
+    if (!res.ok) logEvent("telegram_failed", { status: res.status });
+  } catch (e) { logEvent("telegram_failed", { error: e && e.name }); /* never log the URL: it holds the token */ }
+}
+
+async function notifyNtfy(order, link) {
   if (!ENV.NTFY_TOPIC) return;
   // The confirm link is a bearer credential. Without NTFY_TOKEN the topic is readable by anyone who learns its name,
   // so the link is NOT put in the alert. The owner email still carries it.
