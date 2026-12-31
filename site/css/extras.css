@@ -21,7 +21,7 @@
   background:transparent;color:var(--brown);font-size:1.3rem;line-height:1;cursor:pointer;
 }
 .ping-close:hover,.ping-close:focus-visible{background:rgba(75,46,43,.08);}
-.ping-close:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
+.ping-close:focus-visible{outline:3px solid var(--focus-ring-dark,#4B2E2B);outline-offset:2px;box-shadow:0 0 0 2px var(--focus-ring-light,#FFFDF8);}
 @media (prefers-reduced-motion: reduce){
   .ping-toast{transform:none;transition:opacity .2s linear;}
 }

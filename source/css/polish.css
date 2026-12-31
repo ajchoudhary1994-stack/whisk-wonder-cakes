@@ -10,7 +10,7 @@ html { scrollbar-color: #d4af37 transparent; }
 ::-webkit-scrollbar-thumb { background: rgba(75,46,43,.25); border-radius: 10px; border: 2px solid transparent; background-clip: padding-box; }
 ::-webkit-scrollbar-thumb:hover { background: rgba(212,175,55,.7); background-clip: padding-box; }
 
-:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 6px; }
+:focus-visible { outline: 3px solid var(--focus-ring-dark, #4B2E2B); outline-offset: 2px; box-shadow: 0 0 0 2px var(--focus-ring-light, #FFFDF8); border-radius: 6px; }
 
 /* Buttons: a light sheen sweeps across on hover, and they press in on click */
 .btn { position: relative; overflow: hidden; isolation: isolate;
@@ -52,7 +52,7 @@ html { scrollbar-color: #d4af37 transparent; }
 .signature > .container, .gallery > .container, .delivery-banner > .container { position: relative; z-index: 1; }
 
 /* Gold text on light backgrounds: a deeper gold keeps WCAG AA contrast (about 5:1 on white). */
-:root { --gold-text: #6e5510; }
+:root { --gold-text: #6e5510; --focus-ring-dark: #4B2E2B; --focus-ring-light: #FFFDF8; }
 section:not(.signature):not(.gallery):not(.delivery-banner):not(.hero):not(.plan-band):not(.made-for-you) .eyebrow { color: var(--gold-text); }
 section:not(.signature):not(.gallery):not(.delivery-banner):not(.hero):not(.plan-band):not(.made-for-you) .section-title em { color: var(--gold-text); }
 
