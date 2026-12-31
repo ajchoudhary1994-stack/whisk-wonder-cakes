@@ -338,6 +338,27 @@ const ok = (name) => { pass++; console.log("PASS", name); };
   assert.strictEqual(nt.opts.headers.Authorization, "Bearer tk_test");
   ok("owner gets an ntfy alert and an email with the signed confirm link and the delivery address");
 
+  // ---- Telegram alert ----
+  {
+    const tc = [];
+    const rf3 = globalThis.fetch;
+    let fail = false;
+    globalThis.fetch = async (url, opts) => { tc.push({ url: String(url), opts }); return { ok: !fail, status: fail ? 401 : 200 }; };
+    try {
+      for (const [oid, bad] of [["ORD-TGRMAA", false], ["ORD-TGRMBB", true]]) {
+        fail = bad;
+        const res = parse(await handler({ httpMethod: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "createOrder", orderId: oid, phone: "9459755408", name: "Asha", items: [{ id: "vanilla", size: "1 lb (500 g)", qty: 1 }], delivery: 0, total: 375 }) }, { ...ENVV, TELEGRAM_BOT_TOKEN: "123:abc", TELEGRAM_CHAT_ID: "42" }));
+        assert.strictEqual(res.ok, true, res.message);
+      }
+    } finally { globalThis.fetch = rf3; }
+    const tg = tc.find((c) => c.url === "https://api.telegram.org/bot123:abc/sendMessage");
+    const body = JSON.parse(tg.opts.body);
+    assert.strictEqual(body.chat_id, "42");
+    assert.ok(body.text.includes("ORD-TGRMAA") && !body.text.includes("Asha") && !body.text.includes("9459755408"));
+    assert.ok(body.reply_markup.inline_keyboard[0][0].url.includes("action=confirm&id=ORD-TGRMAA"));
+    ok("Telegram alert has the confirm button, no name or phone, and a failure never blocks the order");
+  }
+
   // ---- ntfy topic WITHOUT a token: the bearer confirm link must not be published to the topic ----
   {
     const nc = [];

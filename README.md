@@ -16,6 +16,7 @@ Setup steps are in **CLOUDFLARE-DEPLOY.md**.
 |---|---|---|
 | D1 binding `DB` | yes | Bindings > Add > D1 database. The variable name must be `DB`. |
 | `REWARDS_SECRET` | yes | Secret. Long random text, 40+ characters. |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | no | Secrets. Order alerts on Telegram. Use a private chat. |
 | `NTFY_TOPIC` | no | ntfy topic for phone alerts. Use a long random name. |
 | `NTFY_TOKEN` | no | ntfy access token, so only you can read the topic. |
 | `SITE_URL` | no | Default `https://www.whiskandwondercakes.in` |
