@@ -30,7 +30,7 @@
 <meta name="twitter:description" content="Eggless cake bakery and party store in Arla, Palampur. Baked fresh after you order, delivered within 10 km in 6 to 12 hours. Birthday, wedding and kids cakes.">
 <meta name="twitter:image" content="https://www.whiskandwondercakes.in/og-image.jpg">
 <link rel="canonical" href="https://www.whiskandwondercakes.in/">
-<link rel="preload" as="image" href="assets/video/hero-poster.jpg" fetchpriority="high">
+<link rel="preload" as="image" href="assets/hero-cakes.jpg" fetchpriority="high">
 <meta name="theme-color" content="#4B2E2B">
 <link rel="icon" type="image/webp" href="assets/favicon.webp">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -242,7 +242,7 @@
   ]
 }
 </script>
-<link rel="stylesheet" href="css/bundle.css?v=40">
+<link rel="stylesheet" href="css/bundle.css?v=41">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -418,9 +418,7 @@
   <!-- HERO -->
   <section class="hero">
     <div class="hero-media">
-      <video class="hero-video" poster="assets/video/hero-poster.jpg" muted loop playsinline preload="none" aria-hidden="true">
-        <source src="assets/video/hero-16x9.mp4" type="video/mp4">
-      </video>
+      <img class="hero-video" src="assets/hero-cakes.jpg" width="1672" height="941" alt="Chocolate, strawberry, black forest and red velvet cakes on wooden stands" fetchpriority="high">
     </div>
     <canvas class="scene3d" data-scene="confetti" aria-hidden="true"></canvas>
     <div class="container hero-content">
@@ -485,21 +483,7 @@
     </div>
   </div>
 
-  <section class="signature" id="signature" aria-labelledby="sigTitle">
-    <video class="sig-bg-video" poster="assets/video/signature-poster.jpg" muted loop playsinline preload="none" aria-hidden="true"><source src="assets/video/signature-bg-720x1280.mp4" type="video/mp4"></video><div class="sig-bg-shade" aria-hidden="true"></div>
-    <div class="container sig-grid">
-      <div class="sig-copy">
-        <span class="eyebrow">Signature Collection</span>
-        <h2 class="section-title" id="sigTitle">Built layer by layer, <em>just for you.</em></h2>
-        <p>Watch how a Whisk &amp; Wonder signature cake comes together. Sponge, cream, fruit and finishing, each layer made only after your order.</p>
-        
-        <div class="hero-actions">
-          <a class="btn btn-gold" href="https://wa.me/919459755408?text=Hi%20Whisk%20%26%20Wonder%2C%20I%27d%20like%20a%20signature%20cake" target="_blank" rel="noopener">Order a Signature Cake</a>
-        </div>
-      </div>
-      
-    </div>
-  </section>
+  
 
   <section class="gallery" id="gallery">
     <div class="container">
@@ -664,7 +648,15 @@
       <div class="hero-actions">
         <a class="btn btn-gold js-contact" data-contact="wa" data-msg="Hi Whisk &amp; Wonder, I want to plan my celebration" href="https://wa.me/919459755408" target="_blank" rel="noopener">Plan on WhatsApp</a>
         <button type="button" class="btn btn-outline" id="openPlan" aria-haspopup="dialog" aria-controls="planModal">Share your details</button>
+        <button type="button" class="btn btn-outline" id="dzPick">Choose design photo</button>
       </div>
+      <input type="file" id="dzFile" accept="image/*" hidden>
+          <div id="dzBox" hidden>
+            <img id="dzImg" alt="Your chosen design" width="240">
+            <p id="dzNote" role="status"></p>
+            <button type="button" class="btn btn-gold" id="dzSend">Send photo</button>
+            <button type="button" class="btn btn-gold" id="dzDrop">Remove photo</button>
+          </div>
     </div>
   <div class="pd-overlay" id="planModal" hidden>
     <div class="pd-card plan-card" role="dialog" aria-modal="true" aria-labelledby="planModalTitle" data-lenis-prevent>
@@ -691,27 +683,6 @@
       </form>
     </div>
   </div>
-  </section>
-
-  <section class="made-for-you" id="made-for-you" aria-labelledby="mfyTitle">
-    <div class="container">
-      <div class="gallery-cta reveal reveal-delay-2">
-          <span class="st-10 eyebrow">Made For You</span>
-          <h2 id="mfyTitle">Have a design in mind?</h2>
-          <p>Share a reference photo or theme and we’ll recreate it in fondant, buttercream or a semi naked finish.</p>
-          <div class="gc-actions">
-            <a class="btn btn-gold js-contact" data-contact="wa" data-msg="Hi Whisk &amp; Wonder, I want a custom design cake" href="https://wa.me/919459755408">Custom Design Chat</a>
-            <button type="button" class="btn btn-gold" id="dzPick">Choose design photo</button>
-          </div>
-          <input type="file" id="dzFile" accept="image/*" hidden>
-          <div id="dzBox" hidden>
-            <img id="dzImg" alt="Your chosen design" width="240">
-            <p id="dzNote" role="status"></p>
-            <button type="button" class="btn btn-gold" id="dzSend">Send photo</button>
-            <button type="button" class="btn btn-gold" id="dzDrop">Remove photo</button>
-          </div>
-        </div>
-    </div>
   </section>
 
   <section class="categories" id="cakes">
@@ -1433,12 +1404,12 @@
   </div>
 </div>
 
-<script src="js/bundle.js?v=40" defer></script>
+<script src="js/bundle.js?v=41" defer></script>
 <div class="ping-toast" id="pingToast" role="status" aria-live="polite" data-show-samples="false" hidden>
   <span class="ping-ico" aria-hidden="true"></span>
   <p class="ping-text" id="pingText"></p>
   <button type="button" class="ping-close" id="pingClose" aria-label="Close sale notifications">&times;</button>
 </div>
-<script src="js/design.js?v=40" defer></script>
+<script src="js/design.js?v=41" defer></script>
 </body>
 </html>
