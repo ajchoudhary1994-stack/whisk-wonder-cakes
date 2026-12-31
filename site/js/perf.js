@@ -15,7 +15,7 @@
   function videos() {
     if (reduce || saveData) return;
     var hero = document.querySelector('.hero-video');
-    if (hero) play(hero);
+    if (hero && hero.play) play(hero);
     var sig = document.querySelector('.sig-bg-video');
     if (!sig) return;
     if (!('IntersectionObserver' in window)) { play(sig); return; }
