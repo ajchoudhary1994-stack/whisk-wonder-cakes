@@ -34,19 +34,84 @@ document.addEventListener('DOMContentLoaded', function () {
   onScroll();
   backToTop.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
 
-  /* Mobile menu */
+  /* Mobile menu: accessible drawer with focus management & Escape to close */
   var hamburger = document.getElementById('hamburgerBtn');
   var mobileMenu = document.getElementById('mobileMenu');
-  hamburger.addEventListener('click', function () {
-    var open = mobileMenu.classList.toggle('open');
+  var mobileClose = document.getElementById('mobileClose');
+  function setMobileMenu(open) {
+    mobileMenu.classList.toggle('open', open);
     hamburger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    mobileMenu.setAttribute('aria-hidden', open ? 'false' : 'true');
+    document.body.style.overflow = open ? 'hidden' : '';
+    if (open) {
+      var target = mobileClose || mobileMenu.querySelector('a');
+      if (target) { target.focus(); }
+    } else {
+      hamburger.focus();
+    }
+  }
+  hamburger.addEventListener('click', function () {
+    setMobileMenu(!mobileMenu.classList.contains('open'));
   });
+  if (mobileClose) {
+    mobileClose.addEventListener('click', function () { setMobileMenu(false); });
+  }
   mobileMenu.querySelectorAll('a').forEach(function (a) {
     a.addEventListener('click', function () {
       mobileMenu.classList.remove('open');
       hamburger.setAttribute('aria-expanded', 'false');
+      mobileMenu.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
     });
   });
+
+  /* Gallery category filter tabs (touch & keyboard accessible) */
+  var galTabs = document.querySelectorAll('.gallery-tab');
+  var galItems = document.querySelectorAll('#galleryGrid .gallery-item');
+  var galStatus = document.getElementById('galleryStatus');
+  function applyGalleryFilter(cat) {
+    var shown = 0;
+    galTabs.forEach(function (tab) {
+      var active = tab.getAttribute('data-filter') === cat;
+      tab.classList.toggle('is-active', active);
+      tab.setAttribute('aria-selected', active ? 'true' : 'false');
+      tab.setAttribute('tabindex', active ? '0' : '-1');
+    });
+    galItems.forEach(function (item) {
+      var cats = (item.getAttribute('data-cats') || 'all').split(/\s+/);
+      var match = cat === 'all' || cats.indexOf(cat) !== -1;
+      item.hidden = !match;
+      item.classList.toggle('is-filtered-out', !match);
+      if (match) {
+        shown++;
+        item.classList.add('in-view');
+      }
+    });
+    if (galStatus) {
+      var label = cat === 'all' ? 'all categories' : cat.replace(/-/g, ' ');
+      galStatus.textContent = 'Showing ' + shown + ' cake' + (shown === 1 ? '' : 's') + ' in ' + label + '.';
+    }
+  }
+  if (galTabs.length && galItems.length) {
+    var tabList = Array.prototype.slice.call(galTabs);
+    tabList.forEach(function (tab, idx) {
+      tab.addEventListener('click', function () {
+        applyGalleryFilter(tab.getAttribute('data-filter') || 'all');
+      });
+      tab.addEventListener('keydown', function (e) {
+        var next = -1;
+        if (e.key === 'ArrowRight') { next = (idx + 1) % tabList.length; }
+        else if (e.key === 'ArrowLeft') { next = (idx - 1 + tabList.length) % tabList.length; }
+        else if (e.key === 'Home') { next = 0; }
+        else if (e.key === 'End') { next = tabList.length - 1; }
+        if (next !== -1) {
+          e.preventDefault();
+          tabList[next].focus();
+          applyGalleryFilter(tabList[next].getAttribute('data-filter') || 'all');
+        }
+      });
+    });
+  }
 
   /* Reveal on scroll */
   var reveals = document.querySelectorAll('.reveal');
@@ -186,7 +251,9 @@ document.addEventListener('DOMContentLoaded', function () {
   sheet.querySelectorAll('.sheet-link').forEach(function (l) { l.addEventListener('click', function () { setTimeout(closeSheet, 150); }); });
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') { return; }
-    if (sheet.classList.contains('open')) { closeSheet(); } else if (lightbox.classList.contains('open')) { closeLightbox(); }
+    if (sheet.classList.contains('open')) { closeSheet(); }
+    else if (lightbox.classList.contains('open')) { closeLightbox(); }
+    else if (mobileMenu.classList.contains('open')) { setMobileMenu(false); }
   });
 
   if (document.getElementById('reviewsTrack')) {
